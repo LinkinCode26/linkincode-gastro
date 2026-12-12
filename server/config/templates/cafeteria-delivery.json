@@ -1,0 +1,5 @@
+{
+  "segment": "cafeteria-delivery",
+  "plan": "pro",
+  "modules": { "margin": false, "flow": false, "loyal": true }
+}

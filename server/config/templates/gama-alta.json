@@ -1,0 +1,5 @@
+{
+  "segment": "gama-alta",
+  "plan": "pro",
+  "modules": { "margin": true, "flow": true, "loyal": false }
+}

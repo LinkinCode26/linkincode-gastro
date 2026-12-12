@@ -1,0 +1,9 @@
+{
+  "name": "LinkinCode Gastro",
+  "short_name": "Gastro",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F7FB",
+  "theme_color": "#13233A",
+  "icons": []
+}

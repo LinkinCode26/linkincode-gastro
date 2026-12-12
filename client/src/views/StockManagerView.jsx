@@ -1,0 +1,1 @@
+// Vista por rol: StockManagerView

@@ -1,0 +1,27 @@
+/* Tokens de diseño — Tailwind v4 (@tailwindcss/vite) */
+@import "tailwindcss";
+
+@theme {
+  --color-sidebar: #13233a;
+  --color-canvas: #f4f7fb;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-brand: #1668e3;
+  --color-brand-soft: #ebf3fe;
+  --color-series-2: #22b8cf;
+  --color-ok: #18a979;
+  --color-warn: #f59e0b;
+  --color-danger: #e5534b;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --radius-card: 0.75rem;
+  --radius-pill: 9999px;
+  --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+/* TenantConfigContext actualiza --color-brand y --color-brand-soft al cargar el tenant */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
