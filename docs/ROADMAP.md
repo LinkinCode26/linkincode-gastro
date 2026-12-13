@@ -1,0 +1,256 @@
+# LinkinCode Gastro · Roadmap de Producto y Plataforma
+Versión 1.3 definitiva (reconstruida)
+
+## 1. Principio rector
+Un solo programa base. Cada cliente es una configuración.
+
+Cada necesidad nueva se resuelve en este orden:
+1. Configuración.
+2. Adaptador o plugin.
+3. Funcionalidad genérica detrás de un feature flag.
+
+Si ninguna aplica, se discute en un ADR antes de programar.
+Equipo de 4 personas, MERN en JavaScript. Sin plazos: las fases marcan el orden.
+
+## 2. Estrategia comercial
+Primero se construye la base completa y después se sale a vender.
+1. Contacto en el local o por mensaje.
+2. Demo con datos ficticios y los módulos que interesen a ese comercio.
+3. Si acepta: configuración, relevamiento y carga de datos (servicio facturable).
+4. Suscripción mensual.
+
+| Plantilla | Módulos |
+|---|---|
+| gama-intermedia | Margin |
+| gama-alta | Margin + Flow |
+| cafeteria-delivery | Loyal |
+
+Cualquier combinación de módulos tiene que funcionar.
+
+## 3. Módulos y aislamiento
+
+| Parte | Contiene |
+|---|---|
+| Núcleo | Usuarios, insumos, recetas, compras, ventas, costos unitarios, historial de precios, unidades, importador |
+| Margin | Costo por plato, márgenes, simulador, alertas |
+| Flow | Conteos, stock teórico, desvíos, mermas |
+| Loyal | Clientes, sellos, inactivos, campañas |
+
+Reglas:
+- Un módulo no importa código de otro. Se comunican por eventos.
+- Las rutas de todos los módulos se montan al iniciar y un middleware `requireModule(id)` responde 403 según el tenant de cada petición.
+- Cada job se programa una vez y recorre solo los tenants con el módulo activo, cada uno en su contexto.
+- El cliente carga cada módulo con `React.lazy`.
+- Apagar un módulo no borra sus datos.
+
+```js
+// server/core/modules/margin.manifest.js
+export default {
+  id: 'margin',
+  basePath: '/api/margin',
+  routes: marginRoutes,
+  permissions: ['margin:read', 'margin:write', 'margin:simulate'],
+  jobs: [{ name: 'margin-alerts', cron: '0 7 * * *', handler: runMarginAlerts }],
+  settingsSchema: marginSettingsSchema
+}
+```
+
+## 4. Estructura
+Se mantiene la del repositorio. Se agregan:
+
+```text
+server/core/registerPlugins.js
+server/models/   User, Sale, PriceSnapshot, AuditLog, JobLock   (Fase 1)
+                 StockCount                                     (Fase 3)
+                 Campaign                                       (Fase 4)
+server/routes/   catalog.js   (insumos y recetas, núcleo)
+```
+
+## 5. Configuración por tenant
+El `tenantId` se usa también como slug de acceso.
+
+```yaml
+tenantId: parrilla-ejemplo
+segment: gama-alta
+plan: pro              # demo | pro
+locale: es-AR
+currency: ARS
+branding: { name: Parrilla Ejemplo, primaryColor: '#1668E3' }
+modules: { margin: true, flow: true, loyal: false }
+branches:
+  - { id: centro, name: Centro, shifts: [Mañana, Noche] }
+pos:
+  adapter: generic-csv
+  localeFormat: { decimalSeparator: ',', thousandsSeparator: '.', encoding: utf-8 }
+  columnMappings: { purchases: {}, sales: {}, recipes: {} }
+rules:
+  margin: { targetMargin: 65 }   # statusBands: 35 / 42 / 48 / 100
+  flow: { wasteAlertKg: 2 }
+  loyal: { inactiveDays: 45, stampsPerReward: 10, monthlyReactivationGoal: 40 }
+terminology: {}
+limits: { branches: 1, users: 5 }
+```
+
+## 6. Multi-tenant y seguridad
+- `tenantId` obligatorio, propagado con `AsyncLocalStorage` en HTTP, cron y eventos.
+- `tenantPlugin` falla si no hay tenant. `bypassTenantScope` solo para SuperAdmin y scripts.
+- `Tenant` y `JobLock` quedan fuera del plugin.
+- El plugin se registra antes de compilar modelos: `registerPlugins.js` es el primer import del servidor, los scripts y los tests.
+- Cubre `find*`, `countDocuments`, `aggregate`, `save`, `insertMany`, updates, deletes y `bulkWrite`.
+- Índices que empiezan por `tenantId`.
+- Antes del login se resuelve el tenant por slug y se expone solo marca y sucursales.
+- JWT corto, PIN y contraseñas con `bcryptjs`, rate limiting, validación con Zod y secretos fuera del repo.
+
+## 7. Roles y permisos
+
+| Permiso | Dueño | Chef | Depósito | Cajero |
+|---|---|---|---|---|
+| catalog:read | ✓ | ✓ | ✓ | |
+| catalog:write | ✓ | ✓ | | |
+| import:write | ✓ | | ✓ | |
+| margin:read, margin:simulate | ✓ | ✓ | | |
+| margin:write | ✓ | | | |
+| flow:read, flow:write | ✓ | ✓ | ✓ | |
+| loyal:stamp | ✓ | | | ✓ |
+| loyal:campaign | ✓ | | | |
+| users:manage, config:write | ✓ | | | |
+
+SuperAdmin accede a todo.
+
+## 8. API
+
+| Ruta | Uso |
+|---|---|
+| GET /api/public/tenant/:slug | Marca y sucursales |
+| POST /api/auth/login, GET /api/auth/me | Sesión y configuración |
+| /api/catalog/ingredients, /api/catalog/recipes | Datos compartidos |
+| POST /api/import/:type/preview y /confirm | purchases, sales, recipes |
+| GET /api/margin/dishes, POST /api/margin/simulate | Margin |
+| /api/flow/counts, /api/flow/waste, GET /api/flow/variance | Flow |
+| /api/loyal/stamps, /inactive, /campaigns, /customers | Loyal |
+
+## 9. Datos y cálculos
+- Unidad base: `g`, `ml`, `u`.
+- Cantidad bruta = cantidad neta / rendimiento.
+- Costo del plato = suma de (cantidad bruta × costo unitario).
+- Food cost % = costo / precio de venta × 100. Margen % = 100 − food cost %.
+- Stock teórico = último conteo + compras − consumo por ventas − mermas.
+- Historial de precios inmutable.
+- Importación: archivo → normalización → validación → vista previa → confirmación → evento.
+- El mismo archivo no se puede confirmar dos veces.
+- Adaptadores de Fudo, Maxirest y Bistrosoft: bajo demanda.
+
+## 10. Diseño
+- Tokens en `client/src/index.css`.
+- Sidebar oscura, fondo claro, Inter, números tabulares, tarjetas de 12 px.
+- Tablero: selector de sucursal y turno, pestañas de módulos, hasta 4 KPIs, grilla 65/35.
+- Los colores de estado no cambian con la marca.
+- Textos en `es-AR.js`, con overrides por `terminology`.
+
+## 11. Fases
+
+### Fase 0 · Fundaciones
+- [x] Estructura, tokens, esquema v1, plantillas
+- [ ] CI (lint, tests, build), ESLint y staging
+- [ ] Texto de los ADRs 0001 a 0004
+- [ ] Íconos PWA
+
+Lista cuando: CI en verde y deploy a staging.
+
+### Fase 1 · Núcleo (en este orden)
+- [ ] `configSchemas.js`: usar `.prefault({})` en `pos`, `localeFormat`, `columnMappings`, `rules` y sus tres bloques, y `limits`; agregar `segment`
+- [ ] `db.js`, `tenantContext.js`, `tenantPlugin.js`, `registerPlugins.js`
+- [ ] Modelos del núcleo y tests de aislamiento
+- [ ] `configEngine.js` y `create-tenant.js` (plantilla y clonado)
+- [ ] Auth, `tenantScope`, RBAC, rutas public y auth
+- [ ] `moduleRegistry`, manifiestos, `requireModule`, `eventBus`
+- [ ] `genericCsv.js`, rutas import y catalog
+- [ ] Cliente: `api.js`, contexto, hooks, login, layout, `modules.registry.js`
+
+Lista cuando: un tenant se crea en menos de 15 min, está aislado y sus módulos se activan solo con configuración.
+
+### Fase 2 · GastroMargin
+- [ ] Costo por plato y estados
+- [ ] Historial de precios, simulador, alertas, KPIs
+
+Lista cuando: una carta se carga en ≤ 3 h y los costos difieren ≤ ±1 % de una planilla de control.
+
+### Fase 3 · GastroFlow
+- [ ] Conteos, stock teórico, desvíos
+- [ ] Mermas y despostes, depósitos, reportes en pesos
+
+Lista cuando: detecta un desvío en datos de prueba sin tener Margin activo.
+
+### Fase 4 · GastroLoyal
+- [ ] Tarjeta QR, canje, inactivos
+- [ ] Campañas con opt-in, registro de consentimientos y baja
+- [ ] Rectificación y supresión en ≤ 5 días hábiles (Ley 25.326)
+
+Lista cuando: funciona en celular y la supresión está probada.
+
+### Fase 5 · Demo y producción
+- [ ] `seed-demo.js`, `demoReset.js`, guion por segmento
+- [ ] Producción, backups cifrados externos con restauración probada, monitoreo
+- [ ] Guía de onboarding y facturación manual
+
+Lista cuando: las 7 combinaciones de módulos funcionan.
+
+### Fase 6 · Venta y primeros clientes
+- [ ] Visitas, mensajes, demos y onboarding
+
+Lista cuando: 3 clientes pagos, onboarding ≤ 6,5 h y 0 forks.
+
+### Fase 7 · Escala
+- [ ] SuperAdmin, cobro automático, comparativos entre locales
+- [ ] Observabilidad, alta disponibilidad, base dedicada, API, white-label
+
+Lista cuando: 25+ locales por servidor con p95 < 300 ms.
+
+## 12. Equipo y forma de trabajo
+
+| Persona | Frente |
+|---|---|
+| Dev 1 (líder) | Núcleo, permisos, revisión |
+| Dev 2 | Importador y backend de módulos |
+| Dev 3 | Diseño y cliente |
+| Dev 4 | Infraestructura, CI, tests, backups |
+
+Todo entra por PR con una aprobación. El líder revisa `server/core`. Contratos con JSDoc.
+
+## 13. Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| Fuga entre clientes | Fail-closed y tests |
+| Código por cliente | Configuración → adaptador → flag |
+| Planillas distintas o unidades mezcladas | Mapeo, normalización, vista previa |
+| Construir sin validar con comercios | Mostrar avances a alguno de confianza |
+| Conocimiento en una persona | Pair programming y rotación |
+| Servidor único | Docker y backups externos |
+| Atlas gratuito (512 MB) | Alerta al 70 % |
+| Cron duplicado | JobLock |
+
+## 14. Indicadores
+Alta < 15 min · onboarding ≤ 6,5 h (≤ 4 h al escalar) · 0 código por cliente · una sola versión ·
+cobertura de `server/core` ≥ 80 % · disponibilidad ≥ 99,5 % · margen bruto > 90 % ·
+infraestructura < USD 0,35–0,40 por local con 20 locales y < USD 0,30 con 25+.
+
+## 15. Decisiones pendientes
+- Hosting y plan B (ADR 0004): verificar stock del Hetzner CX23 y condiciones de Vercel para uso comercial.
+- Food cost sobre precio con o sin IVA.
+- Precio de la suscripción.
+- Corregir en el estudio el ahorro de Loyal ($288.000 es venta, no comisión ahorrada).
+
+## 16. Dominios y hosting
+- Página de la empresa: linkincode.com
+- Clientes: {tenantId}.linkincode.com.ar
+- Demo: demogastro.linkincode.com.ar
+- API: api.linkincode.com.ar
+- Un solo proyecto de frontend para todos los clientes.
+- tenantId: minúsculas, números y guiones. Reservados: www, api, admin.
+- El cliente toma el tenant del subdominio y lo envía en `X-Tenant-Slug`.
+- El servidor exige que coincida con el tenant del JWT; el header solo no da acceso.
+- En local se usa `VITE_TENANT_SLUG`.
+- CORS: hoy está abierto en `server/index.js`; restringirlo.
+- Pendiente de decisión en equipo (ADR 0004): hosting del frontend y plan de Vercel,
+  antes de publicar la demo.
