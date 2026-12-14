@@ -151,9 +151,10 @@ SuperAdmin accede a todo.
 
 ### Fase 0 · Fundaciones
 - [x] Estructura, tokens, esquema v1, plantillas
-- [ ] CI (lint, tests, build), ESLint y staging
-- [ ] Texto de los ADRs 0001 a 0004
-- [ ] Íconos PWA
+- [x] CI (lint, tests, build) y ESLint
+- [ ] Staging (deploy automático de la API; el frontend depende del ADR 0004)
+- [x] Texto de los ADRs 0001 a 0004 (el 0004 queda "Propuesto" hasta que el equipo decida)
+- [x] Íconos PWA
 
 Lista cuando: CI en verde y deploy a staging.
 
