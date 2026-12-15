@@ -152,11 +152,11 @@ SuperAdmin accede a todo.
 ### Fase 0 · Fundaciones
 - [x] Estructura, tokens, esquema v1, plantillas
 - [x] CI (lint, tests, build) y ESLint
-- [ ] Staging (deploy automático de la API; el frontend depende del ADR 0004)
-- [x] Texto de los ADRs 0001 a 0004 (el 0004 queda "Propuesto" hasta que el equipo decida)
+- [x] Staging / deploy de prueba (API en Render Free + frontend en Vercel Hobby, cuentas personales, solo datos ficticios; documentado en ADR 0004)
+- [x] Texto de los ADRs 0001 a 0004 (el 0004 queda "Propuesto" hasta que el equipo decida el hosting definitivo)
 - [x] Íconos PWA
 
-Lista cuando: CI en verde y deploy a staging.
+Lista cuando: CI en verde y deploy de prueba funcionando (`/api/health` responde). El hosting definitivo (Hetzner/dominio propio) sigue dependiendo del ADR 0004.
 
 ### Fase 1 · Núcleo (en este orden)
 - [ ] `configSchemas.js`: usar `.prefault({})` en `pos`, `localeFormat`, `columnMappings`, `rules` y sus tres bloques, y `limits`; agregar `segment`
