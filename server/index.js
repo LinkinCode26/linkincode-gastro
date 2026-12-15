@@ -4,7 +4,8 @@ import express from 'express'
 import cors from 'cors'
 
 const app = express()
-app.use(cors())
+const origins = (process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean)
+app.use(cors({ origin: origins.length ? origins : true }))
 app.use(express.json())
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }))

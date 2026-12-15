@@ -35,6 +35,9 @@ Un solo proyecto de frontend sirve a todos los clientes: toma el tenant del subd
 ## Staging
 `.github/workflows/deploy-staging.yml` construye la imagen de `server/Dockerfile`, la publica en GHCR y la levanta por SSH en el servidor de staging. Necesita los secrets `STAGING_HOST`, `STAGING_USER`, `STAGING_SSH_KEY` y `GHCR_PULL_TOKEN`, y un `/opt/gastro/.env` en el servidor. El frontend de staging depende de esta decisión.
 
+## Fase de prueba (cuentas personales)
+Mientras no se decida el hosting definitivo, el proyecto corre en cuentas personales de Gabriel con planes gratuitos (GitHub, Atlas Free, Render Free, Vercel Hobby) y solo con datos ficticios. Antes de mostrar la demo a comercios reales o cargar datos de clientes, todo se migra a cuentas de Linkincode.
+
 ## Decisión
 Pendiente. Este ADR pasa a "Aceptado" cuando el equipo confirme las verificaciones de arriba y elija proveedor, antes de publicar la demo.
 
