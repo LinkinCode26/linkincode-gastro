@@ -1,6 +1,16 @@
 // Esquema de configuración v1 (Zod). Es el contrato de "cada cliente es una configuración".
 import { z } from 'zod'
 
+export const RESERVED_TENANT_IDS = ['www', 'api', 'admin']
+
+// tenantId = slug de acceso (subdominio): minúsculas, números y guiones.
+export const tenantIdSchema = z
+  .string()
+  .min(2)
+  .max(40)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Solo minúsculas, números y guiones')
+  .refine((v) => !RESERVED_TENANT_IDS.includes(v), 'Slug reservado')
+
 export const statusBand = z.object({
   upTo: z.number().min(0).max(100),
   status: z.enum(['healthy', 'tight', 'review', 'critical'])
@@ -29,12 +39,13 @@ export const loyalSettingsSchema = z.object({
 })
 
 export const tenantConfigSchema = z.object({
-  tenantId: z.string().min(1),
+  tenantId: tenantIdSchema,
+  segment: z.string().min(1).default('custom'),
   plan: z.enum(['demo', 'pro']).default('pro'),
   locale: z.string().default('es-AR'),
   currency: z.string().default('ARS'),
   branding: z.object({
-    name: z.string(),
+    name: z.string().min(1),
     logo: z.string().optional(),
     primaryColor: z.string().default('#1668E3')
   }),
@@ -46,31 +57,37 @@ export const tenantConfigSchema = z.object({
   branches: z.array(
     z.object({ id: z.string(), name: z.string(), shifts: z.array(z.string()).default([]) })
   ),
-  pos: z.object({
-    adapter: z.enum(['generic-csv', 'fudo', 'maxirest', 'bistrosoft']).default('generic-csv'),
-    mappingVersion: z.string().default('v1'),
-    localeFormat: z
-      .object({
-        decimalSeparator: z.enum([',', '.']).default(','),
-        thousandsSeparator: z.enum(['.', ',', '']).default('.'),
-        encoding: z.enum(['utf-8', 'windows-1252']).default('utf-8')
-      })
-      .default({}),
-    columnMappings: z
-      .object({
-        purchases: z.record(z.string(), z.string()).default({}),
-        sales: z.record(z.string(), z.string()).default({}),
-        recipes: z.record(z.string(), z.string()).default({})
-      })
-      .default({})
-  }),
-  rules: z.object({
-    margin: marginSettingsSchema.default({}),
-    flow: flowSettingsSchema.default({}),
-    loyal: loyalSettingsSchema.default({})
-  }),
+  pos: z
+    .object({
+      adapter: z.enum(['generic-csv', 'fudo', 'maxirest', 'bistrosoft']).default('generic-csv'),
+      mappingVersion: z.string().default('v1'),
+      localeFormat: z
+        .object({
+          decimalSeparator: z.enum([',', '.']).default(','),
+          thousandsSeparator: z.enum(['.', ',', '']).default('.'),
+          encoding: z.enum(['utf-8', 'windows-1252']).default('utf-8')
+        })
+        .prefault({}),
+      columnMappings: z
+        .object({
+          purchases: z.record(z.string(), z.string()).default({}),
+          sales: z.record(z.string(), z.string()).default({}),
+          recipes: z.record(z.string(), z.string()).default({})
+        })
+        .prefault({})
+    })
+    .prefault({}),
+  rules: z
+    .object({
+      margin: marginSettingsSchema.prefault({}),
+      flow: flowSettingsSchema.prefault({}),
+      loyal: loyalSettingsSchema.prefault({})
+    })
+    .prefault({}),
   terminology: z.record(z.string(), z.string()).default({}),
   limits: z
     .object({ branches: z.number().int().default(1), users: z.number().int().default(5) })
-    .default({})
-});
+    .prefault({})
+})
+
+/** @typedef {z.infer<typeof tenantConfigSchema>} TenantConfig */

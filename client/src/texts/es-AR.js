@@ -17,5 +17,31 @@ export default {
     tight: 'Margen ajustado',
     review: 'Revisar costos',
     critical: 'Alerta crítica'
-  }
+  },
+  app: {
+    home: 'Inicio',
+    branch: 'Sucursal',
+    shift: 'Turno',
+    logout: 'Salir',
+    loading: 'Cargando…',
+    retry: 'Reintentar',
+    activeModules: 'Módulos activos',
+    noModules: 'Todavía no hay módulos activos para tu usuario.'
+  },
+  auth: {
+    title: 'Ingresá a tu cuenta',
+    email: 'Correo',
+    password: 'Contraseña',
+    pin: 'PIN de turno',
+    usePin: 'Entrar con PIN de turno',
+    usePassword: 'Entrar con contraseña',
+    submit: 'Ingresar',
+    submitting: 'Ingresando…'
+  },
+  modules: {
+    margin: 'GastroMargin',
+    flow: 'GastroFlow',
+    loyal: 'GastroLoyal',
+    soon: 'Esta sección se habilita en una próxima etapa.'
+  }  
 }

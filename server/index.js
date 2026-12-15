@@ -1,14 +1,27 @@
 // Servidor Express HTTP + Cron Jobs de alertas de margen e inactividad
+import './core/registerPlugins.js' // siempre el primer import (ADR 0001)
 import 'dotenv/config'
-import express from 'express'
-import cors from 'cors'
-
-const app = express()
-const origins = (process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean)
-app.use(cors({ origin: origins.length ? origins : true }))
-app.use(express.json())
-
-app.get('/api/health', (_req, res) => res.json({ ok: true }))
+import app from './app.js'
+import { connectDB } from './config/db.js'
+import { assertAuthConfig } from './middlewares/auth.js'
+import { scheduleJobs } from './core/moduleRegistry.js'
 
 const PORT = process.env.PORT || 4000
-app.listen(PORT, () => console.log(`API en http://localhost:${PORT}`))
+
+async function start() {
+  assertAuthConfig()
+  // /api/health responde aunque la base falle: el deploy de prueba no depende de Mongo.
+  app.listen(PORT, () => console.log(`API en http://localhost:${PORT}`))
+  if (process.env.MONGODB_URI) {
+    await connectDB()
+    console.log('MongoDB conectado')
+    if (!process.env.DISABLE_JOBS) scheduleJobs()
+  } else {
+    console.warn('MONGODB_URI no definida: la API corre sin base de datos')
+  }
+}
+
+start().catch((err) => {
+  console.error('No se pudo iniciar:', err.message)
+  process.exit(1)
+})

@@ -1,1 +1,13 @@
 // Conexión a MongoDB (Atlas o local)
+import mongoose from 'mongoose'
+
+export async function connectDB(uri = process.env.MONGODB_URI) {
+  if (!uri) throw new Error('Falta MONGODB_URI')
+  mongoose.set('strictQuery', true)
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 })
+  return mongoose.connection
+}
+
+export async function disconnectDB() {
+  await mongoose.disconnect()
+}

@@ -1,1 +1,78 @@
 // Endpoints /api/auth
+import { Router } from 'express'
+import bcrypt from 'bcryptjs'
+import { rateLimit } from 'express-rate-limit'
+import { z } from 'zod'
+import User from '../models/User.js'
+import AuditLog from '../models/AuditLog.js'
+import { permissionsFor } from '../core/permissions.js'
+import { protect, signToken } from '../middlewares/auth.js'
+import { tenantFromHeader, tenantScope } from '../middlewares/tenantScope.js'
+
+const router = Router()
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false
+})
+
+const loginSchema = z
+  .object({
+    email: z.string().email(),
+    password: z.string().min(1).optional(),
+    pin: z
+      .string()
+      .regex(/^\d{4,8}$/)
+      .optional()
+  })
+  .refine((d) => d.password || d.pin, 'Falta la contraseña o el PIN')
+
+// Se compara contra un hash falso cuando el usuario no existe: mismo tiempo de respuesta.
+const DUMMY_HASH = bcrypt.hashSync('no-existe', 10)
+
+const publicUser = (u) => ({
+  id: String(u._id),
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  branchIds: u.branchIds
+})
+
+router.post('/login', loginLimiter, tenantFromHeader, async (req, res) => {
+  const { email, password, pin } = loginSchema.parse(req.body)
+  const user = await User.findOne({ email, active: true }).select('+passwordHash +pinHash')
+  const hash = (pin ? user?.pinHash : user?.passwordHash) || DUMMY_HASH
+  const ok = await bcrypt.compare(pin ?? password, hash)
+  if (!user || !ok) {
+    return res.status(401).json({ code: 'BAD_CREDENTIALS', message: 'Correo o clave incorrectos' })
+  }
+  await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } })
+  await AuditLog.create({
+    userId: user._id,
+    action: 'auth.login',
+    entity: 'User',
+    entityId: String(user._id)
+  })
+  res.json({
+    token: signToken(user),
+    user: publicUser(user),
+    permissions: permissionsFor(user.role)
+  })
+})
+
+router.get('/me', protect, tenantScope, async (req, res) => {
+  const user = await User.findOne({ _id: req.auth.userId, active: true })
+  if (!user)
+    return res
+      .status(401)
+      .json({ code: 'BAD_TOKEN', message: 'La sesión venció, ingresá de nuevo' })
+  res.json({
+    user: publicUser(user),
+    permissions: permissionsFor(user.role),
+    config: req.tenant.config
+  })
+})
+
+export default router

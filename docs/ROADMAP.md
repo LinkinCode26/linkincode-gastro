@@ -159,14 +159,14 @@ SuperAdmin accede a todo.
 Lista cuando: CI en verde y deploy de prueba funcionando (`/api/health` responde). El hosting definitivo (Hetzner/dominio propio) sigue dependiendo del ADR 0004.
 
 ### Fase 1 · Núcleo (en este orden)
-- [ ] `configSchemas.js`: usar `.prefault({})` en `pos`, `localeFormat`, `columnMappings`, `rules` y sus tres bloques, y `limits`; agregar `segment`
-- [ ] `db.js`, `tenantContext.js`, `tenantPlugin.js`, `registerPlugins.js`
-- [ ] Modelos del núcleo y tests de aislamiento
-- [ ] `configEngine.js` y `create-tenant.js` (plantilla y clonado)
-- [ ] Auth, `tenantScope`, RBAC, rutas public y auth
-- [ ] `moduleRegistry`, manifiestos, `requireModule`, `eventBus`
-- [ ] `genericCsv.js`, rutas import y catalog
-- [ ] Cliente: `api.js`, contexto, hooks, login, layout, `modules.registry.js`
+- [x] `configSchemas.js`: usar `.prefault({})` en `pos`, `localeFormat`, `columnMappings`, `rules` y sus tres bloques, y `limits`; agregar `segment`
+- [x] `db.js`, `tenantContext.js`, `tenantPlugin.js`, `registerPlugins.js`
+- [x] Modelos del núcleo y tests de aislamiento
+- [x] `configEngine.js` y `create-tenant.js` (plantilla y clonado)
+- [x] Auth, `tenantScope`, RBAC, rutas public y auth
+- [x] `moduleRegistry`, manifiestos, `requireModule`, `eventBus`
+- [x] `genericCsv.js`, rutas import y catalog
+- [x] Cliente: `api.js`, contexto, hooks, login, layout, `modules.registry.js`
 
 Lista cuando: un tenant se crea en menos de 15 min, está aislado y sus módulos se activan solo con configuración.
 
