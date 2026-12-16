@@ -85,7 +85,7 @@ pos:
   columnMappings: { purchases: {}, sales: {}, recipes: {} }
 rules:
   margin: { targetMargin: 65 }   # statusBands: 35 / 42 / 48 / 100; priceAlertPercent: 10, priceAlertDays: 30
-  flow: { wasteAlertKg: 2 }
+  flow: { wasteAlertKg: 2, varianceTolerancePercent: 5, warehouses: [Depósito] }
   loyal: { inactiveDays: 45, stampsPerReward: 10, monthlyReactivationGoal: 40 }
 terminology: {}
 limits: { branches: 1, users: 5 }
@@ -128,7 +128,9 @@ SuperAdmin accede a todo.
 | GET /api/margin/dishes, /dishes/:id, /dishes/:id/history | Costo por plato, desglose e historial |
 | GET /api/margin/ingredients/:id/history, /summary, /alerts | Historial de precios, KPIs y alertas |
 | POST /api/margin/simulate | Simulador de suba de insumos |
-| /api/flow/counts, /api/flow/waste, GET /api/flow/variance | Flow |
+| GET/POST /api/flow/counts | Conteos físicos (solo se agregan) |
+| GET /api/flow/variance, /api/flow/stock | Desvío de un conteo y stock teórico de hoy |
+| GET/POST /api/flow/waste | Mermas y despostes, valorizados en pesos |
 | /api/loyal/stamps, /inactive, /campaigns, /customers | Loyal |
 
 ## 9. Datos y cálculos
@@ -137,6 +139,8 @@ SuperAdmin accede a todo.
 - Costo del plato = suma de (cantidad bruta × costo unitario).
 - Food cost % = costo / precio de venta × 100. Margen % = 100 − food cost %.
 - Stock teórico = último conteo + compras − consumo por ventas − mermas.
+- El consumo usa la cantidad bruta (neta / rendimiento). Los despostes se registran y valorizan pero no descuentan stock: el rendimiento ya los descuenta en el consumo.
+- Desvío = conteo − stock teórico, contra el conteo anterior del mismo insumo y sucursal. Es faltante o sobrante si supera `varianceTolerancePercent`.
 - Historial de precios inmutable.
 - Importación: archivo → normalización → validación → vista previa → confirmación → evento.
 - El mismo archivo no se puede confirmar dos veces.
@@ -179,8 +183,8 @@ Lista cuando: un tenant se crea en menos de 15 min, está aislado y sus módulos
 Lista cuando: una carta se carga en ≤ 3 h y los costos difieren ≤ ±1 % de una planilla de control.
 
 ### Fase 3 · GastroFlow
-- [ ] Conteos, stock teórico, desvíos
-- [ ] Mermas y despostes, depósitos, reportes en pesos
+- [x] Conteos, stock teórico, desvíos
+- [x] Mermas y despostes, depósitos, reportes en pesos
 
 Lista cuando: detecta un desvío en datos de prueba sin tener Margin activo.
 

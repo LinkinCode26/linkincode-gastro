@@ -31,7 +31,11 @@ export const marginSettingsSchema = z.object({
 })
 
 export const flowSettingsSchema = z.object({
-  wasteAlertKg: z.number().min(0).default(2)
+  wasteAlertKg: z.number().min(0).default(2),
+  // Diferencia tolerada entre lo que debería haber y lo contado (en %)
+  varianceTolerancePercent: z.number().min(0).default(5),
+  // Depósitos o zonas de stock: etiquetan conteos y mermas
+  warehouses: z.array(z.string().min(1)).default(['Depósito'])
 })
 
 export const loyalSettingsSchema = z.object({

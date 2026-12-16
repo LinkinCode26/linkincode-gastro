@@ -168,6 +168,101 @@ export default {
       dishesUsing: 'lo usan {n} platos'
     }
   },  
+  flow: {
+    title: 'Stock y mermas',
+    countButton: 'Cargar conteo',
+    wasteButton: 'Registrar merma',
+    noBranch: 'Elegí una sucursal para ver el stock.',
+    kpi: {
+      shortage: 'Faltante valorizado',
+      noCount: 'Todavía no hay conteos',
+      outOfTolerance: 'Insumos con diferencia',
+      outOfToleranceHint: 'Más de {n} % de desvío',
+      waste: 'Mermas de los últimos {n} días',
+      wasteHint: 'Vencidos, roturas y consumo interno',
+      desposteHint: 'Ya están en el costo del plato'
+    },
+    audit: {
+      noCount:
+        'Todavía no hay conteos. Cargá el primero con "Cargar conteo": es la base para calcular lo que debería haber.',
+      countOf: 'Conteo del {date}',
+      pick: 'Ver otro conteo',
+      tolerance: 'Se marca como diferencia a partir de {n} %.',
+      unmatchedSales: '{n} ventas no coinciden con ningún plato y no descontaron stock.',
+      noBaseHint: 'Los insumos sin conteo anterior se comparan desde el próximo conteo.',
+      col: {
+        ingredient: 'Insumo',
+        base: 'Conteo anterior',
+        purchased: 'Compras',
+        consumed: 'Consumo por ventas',
+        wasted: 'Mermas',
+        expected: 'Debería haber',
+        counted: 'Hay',
+        variance: 'Diferencia',
+        cost: 'En pesos',
+        status: 'Estado'
+      },
+      status: {
+        ok: 'En orden',
+        shortage: 'Faltante',
+        surplus: 'Sobrante',
+        noBase: 'Sin conteo anterior'
+      }
+    },
+    stock: {
+      title: 'Stock de hoy (teórico)',
+      empty: 'Cuando cargues un conteo, acá vas a ver cuánto debería haber hoy.',
+      since: 'Desde el conteo',
+      expected: 'Debería haber',
+      value: 'Valor',
+      negative: 'Hay insumos en negativo: se vendió más de lo que había. Revisá compras o recetas.'
+    },
+    count: {
+      title: 'Cargar conteo',
+      intro:
+        'Contá lo que hay y escribilo en kg, l o unidades. Los insumos que dejes vacíos no entran en el conteo.',
+      warehouse: 'Depósito',
+      search: 'Buscar insumo',
+      note: 'Nota (opcional)',
+      filled: '{n} insumos con cantidad',
+      empty: 'Todavía no hay insumos. Importá primero las compras.',
+      save: 'Guardar conteo',
+      saving: 'Guardando…',
+      close: 'Cerrar',
+      col: { ingredient: 'Insumo', count: 'Hay' }
+    },
+    waste: {
+      title: 'Registrar merma o recorte',
+      ingredient: 'Insumo',
+      choose: 'Elegí un insumo',
+      quantity: 'Cantidad ({unit})',
+      type: 'Motivo',
+      shift: 'Turno',
+      warehouse: 'Depósito',
+      note: 'Nota (opcional)',
+      save: 'Guardar',
+      saving: 'Guardando…',
+      cancel: 'Cancelar',
+      empty: 'Sin mermas en este período.',
+      desposteNote: 'Los recortes de carne ya están en el costo del plato: no descuentan stock.',
+      col: { date: 'Fecha', ingredient: 'Insumo', type: 'Motivo', quantity: 'Cantidad', cost: 'En pesos' },
+      types: {
+        vencimiento: 'Vencido',
+        preparacion: 'Desperdicio al preparar',
+        rotura: 'Rotura',
+        consumo: 'Consumo interno',
+        desposte: 'Recortes de carne',
+        otro: 'Otro'
+      }
+    },
+    alerts: {
+      title: 'Alertas',
+      none: 'Sin alertas por ahora.',
+      heavyDays: 'Días con mucha merma',
+      heavyDay: '{day}: {kg} kg (límite {limit} kg)',
+      top: 'Lo que más se pierde'
+    }
+  },  
   modules: {
     margin: 'GastroMargin',
     flow: 'GastroFlow',
