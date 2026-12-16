@@ -25,7 +25,9 @@ export const marginSettingsSchema = z.object({
       { upTo: 42, status: 'tight' },
       { upTo: 48, status: 'review' },
       { upTo: 100, status: 'critical' }
-    ])
+    ]),
+  priceAlertPercent: z.number().min(0).default(10),
+  priceAlertDays: z.number().int().min(1).default(30)
 })
 
 export const flowSettingsSchema = z.object({

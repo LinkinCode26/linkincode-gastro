@@ -84,7 +84,7 @@ pos:
   localeFormat: { decimalSeparator: ',', thousandsSeparator: '.', encoding: utf-8 }
   columnMappings: { purchases: {}, sales: {}, recipes: {} }
 rules:
-  margin: { targetMargin: 65 }   # statusBands: 35 / 42 / 48 / 100
+  margin: { targetMargin: 65 }   # statusBands: 35 / 42 / 48 / 100; priceAlertPercent: 10, priceAlertDays: 30
   flow: { wasteAlertKg: 2 }
   loyal: { inactiveDays: 45, stampsPerReward: 10, monthlyReactivationGoal: 40 }
 terminology: {}
@@ -125,7 +125,9 @@ SuperAdmin accede a todo.
 | POST /api/auth/login, GET /api/auth/me | Sesión y configuración |
 | /api/catalog/ingredients, /api/catalog/recipes | Datos compartidos |
 | POST /api/import/:type/preview y /confirm | purchases, sales, recipes |
-| GET /api/margin/dishes, POST /api/margin/simulate | Margin |
+| GET /api/margin/dishes, /dishes/:id, /dishes/:id/history | Costo por plato, desglose e historial |
+| GET /api/margin/ingredients/:id/history, /summary, /alerts | Historial de precios, KPIs y alertas |
+| POST /api/margin/simulate | Simulador de suba de insumos |
 | /api/flow/counts, /api/flow/waste, GET /api/flow/variance | Flow |
 | /api/loyal/stamps, /inactive, /campaigns, /customers | Loyal |
 
@@ -171,8 +173,8 @@ Lista cuando: CI en verde y deploy de prueba funcionando (`/api/health` responde
 Lista cuando: un tenant se crea en menos de 15 min, está aislado y sus módulos se activan solo con configuración.
 
 ### Fase 2 · GastroMargin
-- [ ] Costo por plato y estados
-- [ ] Historial de precios, simulador, alertas, KPIs
+- [x] Costo por plato y estados
+- [x] Historial de precios, simulador, alertas, KPIs
 
 Lista cuando: una carta se carga en ≤ 3 h y los costos difieren ≤ ±1 % de una planilla de control.
 

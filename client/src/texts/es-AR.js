@@ -38,6 +38,136 @@ export default {
     submit: 'Ingresar',
     submitting: 'Ingresando…'
   },
+  planilla: {
+    button: 'Cargar planilla',
+    intro:
+      'Subí un archivo CSV (por ahora solo CSV). Cargá primero las compras, que crean los insumos con su costo, y después las recetas.',
+    type: 'Qué vas a cargar',
+    types: { purchases: 'Compras', recipes: 'Recetas (carta)', sales: 'Ventas' },
+    columns: {
+      purchases:
+        'Columnas: fecha, insumo, cantidad, unidad y costo unitario (o total). Opcionales: proveedor, sucursal.',
+      recipes:
+        'Columnas: plato, insumo, cantidad y unidad. Opcionales: precio de venta, código. Los insumos tienen que existir.',
+      sales:
+        'Columnas: fecha, plato, cantidad y precio unitario (o total). Opcionales: sucursal, turno, código.'
+    },
+    template: 'Descargar modelo',
+    branch: 'Sucursal para las filas que no la indican',
+    pick: 'Elegir archivo CSV',
+    reading: 'Revisando el archivo…',
+    tooBig: 'El archivo es demasiado grande (máximo 4 MB). Dividilo en partes.',
+    summary: '{valid} de {total} filas listas para importar',
+    already: 'Este archivo ya se importó antes.',
+    missingColumns: 'Faltan columnas en el archivo: {cols}. Revisá los títulos de la primera fila.',
+    foundColumns: 'Columnas que encontramos:',
+    newIngredients: 'Se van a crear {n} insumos nuevos.',
+    unmatchedSales:
+      '{n} ventas no coinciden con ningún plato de la carta (se guardan igual, sin costo asociado).',
+    errorsTitle: 'Filas con errores',
+    errorsMore: 'Se muestran los primeros {n} errores.',
+    sampleTitle: 'Así se van a cargar (primeras filas)',
+    col: {
+      row: 'Fila',
+      field: 'Campo',
+      message: 'Problema',
+      date: 'Fecha',
+      ingredient: 'Insumo',
+      quantity: 'Cantidad',
+      unitCost: 'Costo por unidad',
+      total: 'Total',
+      dish: 'Plato',
+      price: 'Precio de venta'
+    },
+    fields: {
+      date: 'Fecha',
+      branch: 'Sucursal',
+      ingredient: 'Insumo',
+      quantity: 'Cantidad',
+      unit: 'Unidad',
+      unitCost: 'Costo',
+      item: 'Plato',
+      unitPrice: 'Precio',
+      recipe: 'Plato'
+    },
+    confirm: 'Importar',
+    confirmSkip: 'Importar sin las filas con errores',
+    importing: 'Importando…',
+    done: 'Listo: se importaron {n} filas.',
+    skippedRows: 'Se omitieron {n} filas con errores.',
+    doneIngredients: 'Insumos nuevos: {n}.',
+    doneChanges: 'Costos actualizados: {n}.',
+    doneRecipes: 'Platos cargados o actualizados: {n}.',
+    again: 'Cargar otra planilla',
+    close: 'Cerrar'
+  },  
+  margin: {
+    search: 'Buscar plato',
+    allStatuses: 'Todos los estados',
+    incompleteOption: 'Falta completar',
+    belowTargetFilter: 'Margen < {n} %',
+    empty: 'Todavía no hay platos. Usá "Cargar planilla" para subir tus compras y tus recetas.',
+    kpi: {
+      avgMargin: 'Margen sobre insumos',
+      avgMarginHint: 'Meta: {n} %',
+      belowTarget: 'Platos bajo la meta',
+      belowTargetHint: 'Margen < {n} %',
+      incomplete: 'Platos sin costo completo',
+      incompleteHint: 'Falta un costo o el precio de venta',
+      priceIncreases: 'Insumos que subieron',
+      priceIncreasesHint: 'Últimos {n} días'
+    },
+    col: {
+      dish: 'Plato',
+      price: 'Precio',
+      cost: 'Costo',
+      margin: 'Margen',
+      status: 'Estado',
+      ingredient: 'Insumo',
+      quantity: 'Cantidad neta',
+      yield: 'Rendimiento',
+      unitCost: 'Costo por unidad',
+      share: 'Peso en el costo',
+      before: 'Antes',
+      after: 'Después',
+      change: 'Cambio'
+    },
+    issue: {
+      missingCost: 'Falta el costo',
+      noPrice: 'Sin precio de venta'
+    },
+    detail: {
+      costHistory: 'Cómo cambió el costo del plato',
+      ingredientHistory: 'Precio de {name}',
+      noHistory: 'Todavía no hay suficientes cambios de precio para mostrar.',
+      missingCostHint:
+        'Hay insumos sin costo cargado (en rojo): el margen no se calcula hasta completarlos.',
+      close: 'Cerrar'
+    },
+    sim: {
+      title: 'Simulador de suba de insumos',
+      intro: 'Probá cómo quedan tus márgenes si cambia el precio de uno o más insumos.',
+      ingredient: 'Insumo',
+      choose: 'Elegí un insumo',
+      percent: 'Variación (%)',
+      add: 'Agregar insumo',
+      remove: 'Quitar',
+      run: 'Simular',
+      running: 'Simulando…',
+      affected: 'Platos afectados',
+      newBelow: 'Pasan a estar bajo la meta',
+      avgDelta: 'Cambio promedio del margen',
+      skipped: 'Sin comparar por falta de datos: {n}',
+      noResult: 'Ningún plato usa esos insumos.'
+    },
+    alerts: {
+      title: 'Alertas',
+      none: 'Sin alertas por ahora.',
+      priceIncreases: 'Insumos que subieron',
+      belowTarget: 'Platos bajo la meta',
+      dishesUsing: 'lo usan {n} platos'
+    }
+  },  
   modules: {
     margin: 'GastroMargin',
     flow: 'GastroFlow',

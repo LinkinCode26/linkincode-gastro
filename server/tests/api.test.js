@@ -174,6 +174,47 @@ describe.skipIf(skip)('API multi-tenant', () => {
     expect(other.data.items).toHaveLength(0)
   })
 
+  it('margin: costo por plato, detalle, historial, simulador y KPIs', async () => {
+    const t = { token: tokens.uno, slug: 'uno' }
+    const list = await call('GET', '/api/margin/dishes', t)
+    expect(list.status).toBe(200)
+    const dish = list.data.items[0]
+    expect(dish).toMatchObject({ name: 'Bife con tomate', cost: 3450, status: 'tight', issue: null })
+    expect(dish.margin).toBeCloseTo(61.67, 1)
+
+    const detail = await call('GET', `/api/margin/dishes/${dish.id}`, t)
+    expect(detail.data.lines).toHaveLength(2)
+    const hist = await call('GET', `/api/margin/dishes/${dish.id}/history`, t)
+    expect(hist.data.points.at(-1).cost).toBe(3450)
+
+    const bifeId = (await call('GET', '/api/catalog/ingredients', t)).data.items.find(
+      (i) => i.name === 'Bife'
+    )._id
+    const sim = await call('POST', '/api/margin/simulate', {
+      ...t,
+      body: { changes: [{ ingredientId: bifeId, percent: 10 }] }
+    })
+    expect(sim.status).toBe(200)
+    expect(sim.data.summary.affected).toBe(1)
+    expect(sim.data.items[0].after.cost).toBe(3775)
+    expect(
+      (
+        await call('POST', '/api/margin/simulate', {
+          ...t,
+          body: { changes: [{ ingredientId: bifeId }] }
+        })
+      ).status
+    ).toBe(400)
+
+    const summary = await call('GET', '/api/margin/summary', t)
+    expect(summary.data.kpis).toMatchObject({ belowTarget: 1, incomplete: 0, priceIncreases: 0 })
+    expect((await call('GET', '/api/margin/alerts', t)).data.belowTargetTotal).toBe(1)
+
+    // el otro tenant no tiene Margin activo
+    const dos = { token: tokens.dos, slug: 'dos' }
+    expect((await call('GET', '/api/margin/dishes', dos)).status).toBe(403)
+  })  
+
   it('un insumo de otro tenant no se puede referenciar', async () => {
     const dosIng = (
       await call('POST', '/api/catalog/ingredients', {
