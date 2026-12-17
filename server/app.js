@@ -12,6 +12,7 @@ import publicRoutes from './routes/public.js'
 import authRoutes from './routes/auth.js'
 import catalogRoutes from './routes/catalog.js'
 import importRoutes from './routes/import.js'
+import publicLoyalRoutes from './routes/publicLoyal.js'
 
 const app = express()
 app.set('trust proxy', 1) // detrás del proxy de Render/Hetzner: IP real para el rate limit
@@ -29,6 +30,7 @@ app.use(
 )
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
+app.use('/api/public/loyal', publicLoyalRoutes)
 app.use('/api/public', publicRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/catalog', protect, tenantScope, catalogRoutes)

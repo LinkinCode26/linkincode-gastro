@@ -17,7 +17,8 @@ describe('configSchemas: defaults', () => {
     expect(loyalSettingsSchema.parse({})).toEqual({
       inactiveDays: 45,
       stampsPerReward: 10,
-      monthlyReactivationGoal: 40
+      monthlyReactivationGoal: 40,
+      stampCooldownMinutes: 15
     })
   })
 })

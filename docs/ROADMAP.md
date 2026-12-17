@@ -62,7 +62,7 @@ Se mantiene la del repositorio. Se agregan:
 server/core/registerPlugins.js
 server/models/   User, Sale, PriceSnapshot, AuditLog, JobLock   (Fase 1)
                  StockCount                                     (Fase 3)
-                 Campaign                                       (Fase 4)
+                 Customer, StampEvent, Campaign, ErasureRequest (Fase 4)
 server/routes/   catalog.js   (insumos y recetas, núcleo)
 ```
 
@@ -86,7 +86,7 @@ pos:
 rules:
   margin: { targetMargin: 65 }   # statusBands: 35 / 42 / 48 / 100; priceAlertPercent: 10, priceAlertDays: 30
   flow: { wasteAlertKg: 2, varianceTolerancePercent: 5, warehouses: [Depósito] }
-  loyal: { inactiveDays: 45, stampsPerReward: 10, monthlyReactivationGoal: 40 }
+  loyal: { inactiveDays: 45, stampsPerReward: 10, monthlyReactivationGoal: 40, stampCooldownMinutes: 15 }
 terminology: {}
 limits: { branches: 1, users: 5 }
 ```
@@ -113,6 +113,7 @@ limits: { branches: 1, users: 5 }
 | flow:read, flow:write | ✓ | ✓ | ✓ | |
 | loyal:stamp | ✓ | | | ✓ |
 | loyal:campaign | ✓ | | | |
+| loyal:data | ✓ | | | |
 | users:manage, config:write | ✓ | | | |
 
 SuperAdmin accede a todo.
@@ -131,7 +132,12 @@ SuperAdmin accede a todo.
 | GET/POST /api/flow/counts | Conteos físicos (solo se agregan) |
 | GET /api/flow/variance, /api/flow/stock | Desvío de un conteo y stock teórico de hoy |
 | GET/POST /api/flow/waste | Mermas y despostes, valorizados en pesos |
-| /api/loyal/stamps, /inactive, /campaigns, /customers | Loyal |
+| GET/POST/PATCH/DELETE /api/loyal/customers | Clientes: buscar, registrar, corregir (loyal:stamp) y eliminar (loyal:data) |
+| POST /api/loyal/stamps, /stamps/redeem | Sellar y canjear, por código o por cliente |
+| GET /api/loyal/inactive, /summary | Inactivos y KPIs (loyal:campaign) |
+| GET/POST /api/loyal/campaigns, GET /campaigns/:id, POST /campaigns/:id/sent/:customerId | Campañas solo con opt-in |
+| GET /api/loyal/requests, POST /requests/:id/reject | Pedidos de eliminación (loyal:data) |
+| /api/public/loyal/card/:code (GET, PATCH), /consent, /erasure | Tarjeta del cliente, sin login |
 
 ## 9. Datos y cálculos
 - Unidad base: `g`, `ml`, `u`.
@@ -145,6 +151,9 @@ SuperAdmin accede a todo.
 - Importación: archivo → normalización → validación → vista previa → confirmación → evento.
 - El mismo archivo no se puede confirmar dos veces.
 - Adaptadores de Fudo, Maxirest y Bistrosoft: bajo demanda.
+- Loyal: un sello por visita (con `stampCooldownMinutes` de espera entre sellos de la misma tarjeta). Al llegar a `stampsPerReward` se suma un premio y el contador vuelve a 0, sobrante incluido.
+- Inactivo = sin sellos ni canjes hace más de `inactiveDays` días. Reactivado = sello o canje de un cliente inactivo; la meta `monthlyReactivationGoal` se mide por mes calendario (hora de Argentina).
+- Supresión de datos: pedido con plazo de 5 días hábiles (sin feriados); rectificación inmediata (ADR 0005).
 
 ## 10. Diseño
 - Tokens en `client/src/index.css`.
@@ -189,9 +198,9 @@ Lista cuando: una carta se carga en ≤ 3 h y los costos difieren ≤ ±1 % de u
 Lista cuando: detecta un desvío en datos de prueba sin tener Margin activo.
 
 ### Fase 4 · GastroLoyal
-- [ ] Tarjeta QR, canje, inactivos
-- [ ] Campañas con opt-in, registro de consentimientos y baja
-- [ ] Rectificación y supresión en ≤ 5 días hábiles (Ley 25.326)
+- [x] Tarjeta QR, canje, inactivos
+- [x] Campañas con opt-in, registro de consentimientos y baja
+- [x] Rectificación y supresión en ≤ 5 días hábiles (Ley 25.326)
 
 Lista cuando: funciona en celular y la supresión está probada.
 

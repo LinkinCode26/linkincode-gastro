@@ -7,7 +7,7 @@ export default {
   id: 'loyal',
   basePath: '/api/loyal',
   routes: loyalRoutes,
-  permissions: ['loyal:stamp', 'loyal:campaign'],
+  permissions: ['loyal:stamp', 'loyal:campaign', 'loyal:data'],
   jobs: [{ name: 'inactivity-alerts', cron: '0 9 * * *', handler: runInactivityAlerts }],
   settingsSchema: loyalSettingsSchema
 }

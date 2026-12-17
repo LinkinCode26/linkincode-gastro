@@ -13,6 +13,7 @@ export const ROLE_PERMISSIONS = {
     'flow:write',
     'loyal:stamp',
     'loyal:campaign',
+    'loyal:data',
     'users:manage',
     'config:write'
   ],

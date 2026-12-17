@@ -262,7 +262,169 @@ export default {
       heavyDay: '{day}: {kg} kg (límite {limit} kg)',
       top: 'Lo que más se pierde'
     }
-  },  
+  },
+  loyal: {
+    title: 'Clientes y sellos',
+    yes: 'Sí',
+    no: 'No',
+    // Si cambiás este texto, subí CONSENT_VERSION en server/services/loyal.service.js
+    consentText:
+      'Acepto recibir novedades y promociones de {name} por WhatsApp o correo. Puedo darme de baja cuando quiera desde mi tarjeta.',
+    privacy:
+      '{name} guarda tus datos para tu tarjeta de sellos y, si lo aceptaste, para enviarte novedades. Podés corregirlos o pedir que los eliminen cuando quieras: se atiende en hasta 5 días hábiles. Podés consultar tus datos gratis cada seis meses (art. 14, inc. 3, Ley 25.326). La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y reclamos por incumplimientos en la protección de datos personales.',
+    tabs: {
+      counter: 'Mostrador',
+      inactive: 'Clientes que no vuelven',
+      campaigns: 'Novedades',
+      requests: 'Pedidos de datos'
+    },
+    kpi: {
+      customers: 'Clientes con tarjeta',
+      customersHint: '{n} aceptan novedades',
+      inactive: 'Hace tiempo que no vienen',
+      inactiveHint: 'Más de {n} días sin venir',
+      reactivated: 'Volvieron este mes',
+      reactivatedHint: 'Meta: {n} por mes',
+      stamps: 'Sellos del mes',
+      stampsHint: 'Premios canjeados: {n}'
+    },
+    overdue: 'Hay {n} pedidos de eliminación de datos fuera de plazo. Atendelos hoy.',
+    counter: {
+      title: 'Mostrador',
+      intro: 'Escaneá el QR del cliente, escribí su código o buscalo por nombre o teléfono.',
+      search: 'Nombre, teléfono o código',
+      scan: 'Escanear QR',
+      closeScan: 'Cerrar cámara',
+      cameraError: 'No pudimos abrir la cámara. Escribí el código que figura debajo del QR.',
+      noScan: 'Este navegador no puede escanear: escribí el código que figura debajo del QR.',
+      stampCode: 'Sellar con este código',
+      list: 'Clientes',
+      empty: 'Todavía no hay clientes. Registrá el primero acá abajo.',
+      stamp: 'Sellar',
+      redeem: 'Canjear premio',
+      rewards: 'Premios: {n}',
+      newsYes: 'Acepta novedades',
+      newsNo: 'No recibe novedades',
+      link: 'Link de la tarjeta',
+      linkHint: 'Que el cliente lo escanee con la cámara de su celular para guardar su tarjeta.',
+      copy: 'Copiar link',
+      copied: 'Copiado',
+      edit: 'Corregir datos',
+      erase: 'Eliminar datos',
+      eraseConfirm: '¿Eliminar todos los datos de {name}? No se puede deshacer.',
+      save: 'Guardar',
+      saving: 'Guardando…',
+      cancel: 'Cancelar',
+      result: {
+        created: 'Cliente registrado.',
+        stamp: 'Sello cargado.',
+        redeem: 'Premio canjeado.',
+        edited: 'Datos corregidos.',
+        reward: '¡Completó la tarjeta! Tiene un premio para canjear.',
+        reactivated: 'Hacía tiempo que no venía: cuenta como cliente que volvió.'
+      }
+    },
+    register: {
+      title: 'Cliente nuevo',
+      name: 'Nombre',
+      phone: 'Teléfono',
+      phoneHint: 'Con característica, sin 0 ni 15. Ejemplo: 11 2345-6789',
+      email: 'Correo (opcional)',
+      consentNeedsContact: 'Para recibir novedades hace falta un teléfono o un correo.',
+      submit: 'Registrar',
+      submitting: 'Registrando…'
+    },
+    inactive: {
+      title: 'Clientes que hace tiempo no vienen',
+      intro: 'Hace más de {n} días que no tienen sellos ni canjes.',
+      withConsent: '{n} aceptaron recibir novedades.',
+      empty: 'Nadie está inactivo por ahora.',
+      createCampaign: 'Armar una campaña para ellos',
+      col: {
+        name: 'Cliente',
+        last: 'Última visita',
+        days: 'Días',
+        rewards: 'Premios',
+        news: 'Novedades',
+        phone: 'Teléfono'
+      }
+    },
+    campaigns: {
+      title: 'Novedades por WhatsApp o correo',
+      intro:
+        'Solo se incluye a los clientes que aceptaron recibir novedades. Cada mensaje lleva un link para darse de baja.',
+      name: 'Nombre de la campaña',
+      channel: 'Canal',
+      channels: { whatsapp: 'WhatsApp', email: 'Correo' },
+      audience: 'A quién',
+      audiences: {
+        inactive: 'Los que hace tiempo no vienen',
+        rewardPending: 'Los que tienen un premio sin canjear',
+        all: 'Todos los que aceptaron novedades'
+      },
+      message: 'Mensaje',
+      messageHint: 'Podés escribir {nombre} para poner el nombre del cliente.',
+      create: 'Crear campaña',
+      creating: 'Creando…',
+      empty: 'Todavía no hay campañas.',
+      open: 'Ver',
+      close: 'Cerrar',
+      summary: '{sent} de {total} enviados',
+      send: 'Enviar',
+      sendAgain: 'Enviar de nuevo',
+      sentLabel: 'Enviado',
+      excluded: 'Ya no acepta novedades',
+      subject: 'Novedades de {name}',
+      unsubscribe: 'Si no querés recibir más mensajes, date de baja acá: {url}',
+      col: {
+        name: 'Campaña',
+        audience: 'A quién',
+        channel: 'Canal',
+        date: 'Fecha',
+        sent: 'Enviados',
+        customer: 'Cliente',
+        contact: 'Contacto',
+        action: ''
+      }
+    },
+    requests: {
+      title: 'Pedidos de eliminación de datos',
+      intro: 'Se atienden en hasta 5 días hábiles desde que llegan.',
+      open: 'Pendientes',
+      all: 'Todos',
+      empty: 'No hay pedidos.',
+      deleted: 'Cliente eliminado',
+      overdue: 'Vencido',
+      erase: 'Eliminar datos',
+      eraseConfirm: '¿Eliminar todos los datos de {name}? No se puede deshacer.',
+      reject: 'Rechazar',
+      reason: 'Motivo del rechazo',
+      confirmReject: 'Confirmar rechazo',
+      cancel: 'Cancelar',
+      status: { open: 'Pendiente', done: 'Hecho', rejected: 'Rechazado' },
+      col: { customer: 'Cliente', received: 'Llegó', due: 'Plazo', status: 'Estado', action: '' }
+    },
+    card: {
+      title: 'Tu tarjeta de sellos',
+      progress: '{n} de {total} sellos',
+      rewards: 'Premios para canjear: {n}. Pedilo en caja.',
+      showQr: 'Mostrá este código en caja para sumar sellos.',
+      missing: 'No encontramos esta tarjeta. Pedí un link nuevo en el local.',
+      news: 'Novedades y promociones',
+      newsOn: 'Estás recibiendo novedades. Podés darte de baja cuando quieras.',
+      newsOff: 'No estás recibiendo novedades.',
+      subscribe: 'Quiero recibir novedades',
+      unsubscribe: 'Darme de baja',
+      needContact: 'Para recibir novedades cargá un teléfono o un correo en "Mis datos".',
+      data: 'Mis datos',
+      save: 'Guardar',
+      saved: 'Listo, guardamos los cambios.',
+      erase: 'Pedir que borren mis datos',
+      eraseHint: 'Lo atendemos en hasta 5 días hábiles. Vas a perder tus sellos y premios.',
+      eraseConfirm: '¿Querés que borremos todos tus datos, tus sellos y tus premios?',
+      erasePending: 'Recibimos tu pedido el {date}. Lo atendemos antes del {due}.'
+    }
+  },    
   modules: {
     margin: 'GastroMargin',
     flow: 'GastroFlow',

@@ -1,6 +1,6 @@
 // Enrutador principal y activación modular por suscripción
-import { Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Suspense, lazy } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useMatch } from 'react-router-dom'
 import { TenantConfigProvider } from './context/TenantConfigContext.jsx'
 import { useTenantConfig } from './hooks/useTenantConfig.js'
 import { visibleModules } from './modules.registry.js'
@@ -8,6 +8,10 @@ import AuthModal from './components/AuthModal.jsx'
 import Header from './components/layout/Header.jsx'
 import ModuleTabs from './components/layout/ModuleTabs.jsx'
 import Sidebar from './components/layout/Sidebar.jsx'
+
+
+// La tarjeta del cliente se abre sin login (/tarjeta/:código) y carga aparte.
+const PublicCardView = lazy(() => import('./views/PublicCardView.jsx'))
 
 function Home() {
   const { config, permissions, user, t } = useTenantConfig()
@@ -58,6 +62,7 @@ function Shell() {
 
 function Gate() {
   const { status, error, reload, t } = useTenantConfig()
+  const card = useMatch('/tarjeta/:code')
   if (status === 'loading') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas text-muted">
@@ -73,6 +78,19 @@ function Gate() {
           {t('app.retry')}
         </button>
       </div>
+    )
+  }
+  if (card) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-canvas text-muted">
+            {t('app.loading')}
+          </div>
+        }
+      >
+        <PublicCardView code={card.params.code} />
+      </Suspense>
     )
   }
   return status === 'anon' ? <AuthModal /> : <Shell />

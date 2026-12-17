@@ -41,7 +41,9 @@ export const flowSettingsSchema = z.object({
 export const loyalSettingsSchema = z.object({
   inactiveDays: z.number().int().min(1).default(45),
   stampsPerReward: z.number().int().min(1).default(10),
-  monthlyReactivationGoal: z.number().int().min(0).default(40)
+  monthlyReactivationGoal: z.number().int().min(0).default(40),
+  // Minutos entre un sello y el siguiente de la misma tarjeta (evita el doble escaneo; 0 = sin espera)
+  stampCooldownMinutes: z.number().int().min(0).default(15)
 })
 
 export const tenantConfigSchema = z.object({
