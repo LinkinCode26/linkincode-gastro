@@ -451,3 +451,45 @@ export async function listWaste(flow, { branchId, type, from, to, limit = 100, s
     }
   }
 }
+
+// ── Resumen general ─────────────────────────────────────────────────────────
+
+const DASHBOARD_WASTE_DAYS = 30
+
+/** Lo que publica Flow para el resumen general (de una sucursal). */
+export async function getDashboard(flow, { branchId, now = new Date() }) {
+  const from = new Date(now.getTime() - DASHBOARD_WASTE_DAYS * 24 * 60 * 60 * 1000)
+  const [variance, waste] = await Promise.all([
+    getVariance(flow, { branchId }),
+    listWaste(flow, { branchId, from, to: now, limit: 1 })
+  ])
+  const s = variance.summary
+  return {
+    hasCount: Boolean(variance.count),
+    countedAt: variance.count?.countedAt ?? null,
+    tolerancePercent: variance.tolerancePercent,
+    shortageCost: s?.shortageCost ?? null,
+    surplusCost: s?.surplusCost ?? null,
+    outOfTolerance: s?.outOfTolerance ?? null,
+    shortages: variance.lines
+      .filter((l) => l.status === 'shortage')
+      .slice(0, 3) // las líneas ya vienen ordenadas por lo que más plata mueve
+      .map((l) => ({
+        ingredientId: l.ingredientId,
+        name: l.name,
+        baseUnit: l.baseUnit,
+        expected: l.expected,
+        counted: l.counted,
+        variance: l.variance,
+        variancePercent: l.variancePercent,
+        varianceCost: l.varianceCost
+      })),
+    waste: {
+      days: DASHBOARD_WASTE_DAYS,
+      mermaCost: waste.summary.mermaCost,
+      desposteCost: waste.summary.desposteCost,
+      heavyDays: waste.summary.heavyDays.length,
+      limitKg: waste.summary.limitKg
+    }
+  }
+}

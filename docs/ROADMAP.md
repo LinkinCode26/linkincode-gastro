@@ -138,6 +138,7 @@ SuperAdmin accede a todo.
 | GET/POST /api/loyal/campaigns, GET /campaigns/:id, POST /campaigns/:id/sent/:customerId | Campañas solo con opt-in |
 | GET /api/loyal/requests, POST /requests/:id/reject | Pedidos de eliminación (loyal:data) |
 | /api/public/loyal/card/:code (GET, PATCH), /consent, /erasure | Tarjeta del cliente, sin login |
+| GET /api/dashboard | Resumen general: junta lo que publica cada módulo activo, según el rol |
 
 ## 9. Datos y cálculos
 - Unidad base: `g`, `ml`, `u`.

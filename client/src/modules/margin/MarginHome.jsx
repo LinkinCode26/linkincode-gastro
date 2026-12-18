@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../../services/api.js'
 import { useTenantConfig } from '../../hooks/useTenantConfig.js'
 import { usePermission } from '../../hooks/usePermission.js'
 import { fill, useFormat } from '../../hooks/useFormat.js'
 import DataTable from '../../components/layout/DataTable.jsx'
 import KpiCard from '../../components/layout/KpiCard.jsx'
+import PageHead from '../../components/layout/PageHead.jsx'
 import MarginSimulator from '../../components/MarginSimulator.jsx'
 import InvoiceParserCSV from '../../components/InvoiceParserCSV.jsx'
 import StatusPill from '../../components/StatusPill.jsx'
@@ -42,6 +44,14 @@ export default function MarginHome() {
   const [showImport, setShowImport] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)  
   const setFilter = (patch) => setFilters((f) => ({ ...f, ...patch }))
+
+  // El botón "Cargar planilla" de la barra superior llega acá con ?cargar=1
+  const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    if (!params.has('cargar')) return
+    setShowImport(true)
+    setParams({}, { replace: true })
+  }, [params, setParams])
 
   useEffect(() => {
     let alive = true
@@ -131,21 +141,9 @@ export default function MarginHome() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">{t('escandallo')}</h1>
-        {canImport && (
-          <button
-            type="button"
-            onClick={() => setShowImport((v) => !v)}
-            aria-expanded={showImport}
-            className="ml-auto rounded-lg border border-border px-4 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft"
-          >
-            {t('planilla.button')}
-          </button>
-        )}
-      </div>
+      <PageHead title={t('escandallo')} />
 
-      {showImport && (
+      {showImport && canImport && (
         <InvoiceParserCSV
           onClose={() => setShowImport(false)}
           onImported={() => {
@@ -161,7 +159,7 @@ export default function MarginHome() {
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="kpi-grid">
         <KpiCard
           label={t('margin.kpi.avgMargin')}
           value={fmt.pct(k?.avgMargin)}

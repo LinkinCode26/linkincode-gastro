@@ -1,5 +1,6 @@
 // Manifiesto del módulo flow
 import flowRoutes from '../../routes/flow.js'
+import { getDashboard } from '../../services/flow.service.js'
 import { flowSettingsSchema } from '../configSchemas.js'
 
 export default {
@@ -8,5 +9,9 @@ export default {
   routes: flowRoutes,
   permissions: ['flow:read', 'flow:write'],
   jobs: [],
-  settingsSchema: flowSettingsSchema
+  settingsSchema: flowSettingsSchema,
+  dashboard: {
+    permission: 'flow:read',
+    handler: ({ config, branchId }) => getDashboard(config.rules.flow, { branchId })
+  }
 }

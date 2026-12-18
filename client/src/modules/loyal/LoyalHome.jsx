@@ -5,6 +5,7 @@ import { useTenantConfig } from '../../hooks/useTenantConfig.js'
 import { usePermission } from '../../hooks/usePermission.js'
 import { fill } from '../../hooks/useFormat.js'
 import KpiCard from '../../components/layout/KpiCard.jsx'
+import PageHead from '../../components/layout/PageHead.jsx'
 import CampaignsPanel from './CampaignsPanel.jsx'
 import CounterPanel from './CounterPanel.jsx'
 import DataRequestsPanel from './DataRequestsPanel.jsx'
@@ -43,7 +44,7 @@ export default function LoyalHome() {
   const s = summary
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t('loyal.title')}</h1>
+      <PageHead title={t('loyal.title')} />
 
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -52,7 +53,7 @@ export default function LoyalHome() {
       )}
 
       {canCampaign && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="kpi-grid">
           <KpiCard
             label={t('loyal.kpi.customers')}
             value={s?.customers ?? '—'}

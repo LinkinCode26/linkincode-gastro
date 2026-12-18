@@ -11,3 +11,6 @@
 - [ ] Loyal: falta el derecho de acceso (exportar los datos de un cliente, art. 14).
 - [ ] Loyal: los destinatarios de una campaña van dentro del documento (tope de 2000); si hace falta más, pasarlos a su propia colección.
 - [ ] `branchFrom` está repetido en `routes/flow.js` y `routes/loyal.js`: extraerlo a `server/core`. Lo mismo con `useDebounced`, que sigue duplicado en `MarginHome.jsx`.
+- [ ] Resumen general: la tendencia del food cost lee todo el historial de precios (`PriceSnapshot`) del tenant; si crece mucho, traer solo la ventana de 6 meses más el último precio previo de cada insumo.
+- [ ] Resumen general: la tendencia promedia los platos que ya tienen todos sus precios en cada fecha, así que los primeros puntos pueden salir de menos platos que el último.
+- [ ] Resumen general: Loyal publica números de todo el comercio (no por sucursal ni turno); Flow sí es por sucursal.

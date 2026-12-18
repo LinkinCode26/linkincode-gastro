@@ -1,14 +1,25 @@
 // Layout: KpiCard (los tableros muestran hasta 4)
-const TONES = { ok: 'text-ok', warn: 'text-warn', danger: 'text-danger', neutral: 'text-ink' }
+const META = {
+  ok: 'bg-ok-soft text-ok',
+  warn: 'bg-warn-soft text-warn',
+  danger: 'bg-danger-soft text-danger',
+  neutral: 'pl-0 font-medium text-muted'
+}
 
-export default function KpiCard({ label, value, hint, tone = 'neutral' }) {
+export default function KpiCard({ label, sub, value, hint, tone = 'neutral', art }) {
   return (
-    <div className="rounded-card border border-border bg-surface p-4 shadow-card">
-      <div className="text-sm text-muted">{label}</div>
-      <div className={`mt-1 text-2xl font-semibold tabular-nums ${TONES[tone] ?? TONES.neutral}`}>
-        {value}
+    <article className="kpi-card">
+      <div>
+        <div className="kpi-title">{label}</div>
+        {sub && <div className="kpi-subtitle">{sub}</div>}
       </div>
-      {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
-    </div>
+      <div className="kpi-bottom">
+        <div>
+          <div className="kpi-value">{value}</div>
+          {hint && <span className={`kpi-meta ${META[tone] ?? META.neutral}`}>{hint}</span>}
+        </div>
+        {art}
+      </div>
+    </article>
   )
 }

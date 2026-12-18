@@ -30,6 +30,9 @@ export function validateManifests(list = manifests) {
       if (!ALL_PERMISSIONS.includes(p))
         throw new Error(`${m.id}: el permiso ${p} no está en la matriz de roles`)
     }
+    if (m.dashboard && !ALL_PERMISSIONS.includes(m.dashboard.permission)) {
+      throw new Error(`${m.id}: el permiso ${m.dashboard.permission} del resumen no está en la matriz de roles`)
+    }
   }
 }
 

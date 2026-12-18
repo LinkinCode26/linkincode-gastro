@@ -387,3 +387,106 @@ export async function runSimulation(margin, changes) {
   const { recipes, ingredientsById } = await loadCatalog()
   return simulateChanges(recipes, ingredientsById, margin, changes)
 }
+
+// ── Resumen general ─────────────────────────────────────────────────────────
+
+const TREND_POINTS = 6
+const TREND_STEP_DAYS = 30
+const SIMULATION_PERCENT = 15
+
+/**
+ * Food cost promedio en cada fecha: toma el último costo conocido de cada insumo a esa fecha
+ * (`snapshots` ordenados por fecha ascendente) y promedia los platos que ya tienen todos sus
+ * precios. Si ningún plato se puede evaluar, el punto queda en null.
+ */
+export function buildFoodCostTrend(recipes, ingredientsById, snapshots, dates) {
+  return dates.map((at) => {
+    const cost = new Map()
+    for (const s of snapshots) {
+      if (new Date(s.effectiveAt) > at) break
+      cost.set(String(s.ingredientId), s.unitCost)
+    }
+    const values = []
+    for (const r of recipes) {
+      const price = r.salePrice > 0 ? r.salePrice : 0
+      const items = r.items ?? []
+      if (!price || !items.length) continue
+      if (!items.every((it) => cost.get(String(it.ingredientId)) > 0)) continue
+      const total = items.reduce((sum, it) => {
+        const id = String(it.ingredientId)
+        return sum + (it.quantity / (ingredientsById.get(id)?.yield || 1)) * cost.get(id)
+      }, 0)
+      values.push((total / price) * 100)
+    }
+    return {
+      at: at.toISOString(),
+      foodCost: values.length ? round(values.reduce((a, b) => a + b, 0) / values.length) : null
+    }
+  })
+}
+
+/** El insumo que más pesa en el costo de la carta y cuánto subiría el food cost si sube `percent` %. */
+export function buildSimulation(recipes, ingredientsById, margin, percent = SIMULATION_PERCENT) {
+  const spend = new Map()
+  for (const r of recipes) {
+    for (const l of evaluateDish(r, ingredientsById, margin, { withLines: true }).lines) {
+      spend.set(l.ingredientId, (spend.get(l.ingredientId) ?? 0) + l.cost)
+    }
+  }
+  const [id] = [...spend].sort((a, b) => b[1] - a[1])[0] ?? []
+  const ingredient = id ? ingredientsById.get(id) : null
+  if (!ingredient || !(ingredient.unitCost > 0)) return null
+
+  const average = (options) => {
+    const evaluated = recipes
+      .map((r) => evaluateDish(r, ingredientsById, margin, options))
+      .filter((d) => d.foodCost !== null)
+    return evaluated.length ? evaluated.reduce((s, d) => s + d.foodCost, 0) / evaluated.length : null
+  }
+  const from = average()
+  if (from === null) return null
+  const costs = new Map([[id, ingredient.unitCost * (1 + percent / 100)]])
+  return {
+    ingredientId: id,
+    name: ingredient.name,
+    percent,
+    dishes: recipes.filter((r) => (r.items ?? []).some((i) => String(i.ingredientId) === id)).length,
+    from: round(from),
+    to: round(average({ costs }))
+  }
+}
+
+/** Lo que publica Margin para el resumen general. */
+export async function getDashboard(margin, now = new Date()) {
+  const { recipes, ingredientsById } = await loadCatalog()
+  const dishes = recipes.map((r) => evaluateDish(r, ingredientsById, margin))
+  const evaluable = dishes.filter((d) => d.status !== null)
+  const dates = Array.from(
+    { length: TREND_POINTS },
+    (_, k) => new Date(now.getTime() - (TREND_POINTS - 1 - k) * TREND_STEP_DAYS * DAY_MS)
+  )
+  const [snapshots, priceIncreases] = await Promise.all([
+    PriceSnapshot.find({ effectiveAt: { $lte: now } }, 'ingredientId unitCost effectiveAt')
+      .sort({ effectiveAt: 1 })
+      .lean(),
+    findPriceIncreases(margin, recipes, ingredientsById, now)
+  ])
+  const foodCost = evaluable.length
+    ? round(evaluable.reduce((s, d) => s + d.foodCost, 0) / evaluable.length)
+    : null
+  const worst = [...evaluable].sort((a, b) => b.foodCost - a.foodCost)[0] ?? null
+
+  return {
+    targetMargin: margin.targetMargin,
+    totalDishes: dishes.length,
+    evaluated: evaluable.length,
+    foodCost,
+    margin: foodCost === null ? null : round(100 - foodCost),
+    atRisk: evaluable.filter((d) => d.status === 'review' || d.status === 'critical').length,
+    worst: worst && { id: worst.id, name: worst.name, foodCost: worst.foodCost, status: worst.status },
+    trend: buildFoodCostTrend(recipes, ingredientsById, snapshots, dates),
+    dishes: [...dishes].sort(SORTERS.margin).slice(0, 6), // peores primero
+    priceIncreases: priceIncreases.slice(0, 4),
+    simulation: buildSimulation(recipes, ingredientsById, margin)
+  }
+}

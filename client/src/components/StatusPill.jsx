@@ -2,10 +2,10 @@
 import { useTenantConfig } from '../hooks/useTenantConfig.js'
 
 const STYLES = {
-  healthy: 'bg-ok/10 text-ok',
-  tight: 'bg-warn/10 text-warn',
-  review: 'bg-danger/10 text-danger',
-  critical: 'bg-danger text-white'
+  healthy: 'bg-ok-soft text-ok',
+  tight: 'bg-warn-soft text-warn',
+  review: 'bg-risk-soft text-risk',
+  critical: 'bg-danger-soft text-danger'
 }
 
 export default function StatusPill({ status, issue }) {
@@ -18,7 +18,7 @@ export default function StatusPill({ status, issue }) {
     )
   }
   return (
-    <span className={`rounded-pill px-2 py-0.5 text-xs font-medium ${STYLES[status]}`}>
+    <span className={`rounded-pill px-2.5 py-1 text-[11.3px] font-semibold whitespace-nowrap ${STYLES[status]}`}>
       {t(`estados.${status}`)}
     </span>
   )

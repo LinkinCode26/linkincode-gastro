@@ -5,6 +5,7 @@ import { usePermission } from '../../hooks/usePermission.js'
 import { fill, useFormat } from '../../hooks/useFormat.js'
 import DataTable from '../../components/layout/DataTable.jsx'
 import KpiCard from '../../components/layout/KpiCard.jsx'
+import PageHead from '../../components/layout/PageHead.jsx'
 import StockAuditPanel from '../../components/StockAuditPanel.jsx'
 import StockCountForm from '../../components/StockCountForm.jsx'
 import WasteLogModal from '../../components/WasteLogModal.jsx'
@@ -190,15 +191,14 @@ export default function FlowHome() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">{t('flow.title')}</h1>
+      <PageHead title={t('flow.title')}>
         {canWrite && (
-          <div className="ml-auto flex gap-2">
+          <>
             <button
               type="button"
               onClick={() => setPanel(panel === 'count' ? null : 'count')}
               aria-expanded={panel === 'count'}
-              className="rounded-lg border border-border px-4 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft"
+              className="rounded-lg border border-border bg-surface px-4 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft"
             >
               {t('flow.countButton')}
             </button>
@@ -209,9 +209,9 @@ export default function FlowHome() {
             >
               {t('flow.wasteButton')}
             </button>
-          </div>
+          </>
         )}
-      </div>
+      </PageHead>
 
       {panel === 'count' && <StockCountForm onSaved={saved} onClose={() => setPanel(null)} />}
       {panel === 'waste' && <WasteLogModal onSaved={saved} onClose={() => setPanel(null)} />}
@@ -222,7 +222,7 @@ export default function FlowHome() {
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="kpi-grid">
         <KpiCard
           label={t('flow.kpi.shortage')}
           value={s ? fmt.money(s.shortageCost) : '—'}

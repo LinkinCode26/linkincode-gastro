@@ -5,9 +5,9 @@ import DataTable from './layout/DataTable.jsx'
 
 const AR_TZ = 'America/Argentina/Buenos_Aires'
 const STATUS_STYLES = {
-  ok: 'bg-ok/10 text-ok',
-  shortage: 'bg-danger/10 text-danger',
-  surplus: 'bg-warn/10 text-warn',
+  ok: 'bg-ok-soft text-ok',
+  shortage: 'bg-danger-soft text-danger',
+  surplus: 'bg-warn-soft text-warn',
   noBase: 'bg-canvas text-muted'
 }
 const fieldClass =

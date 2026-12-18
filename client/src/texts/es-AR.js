@@ -26,7 +26,19 @@ export default {
     loading: 'Cargando…',
     retry: 'Reintentar',
     activeModules: 'Módulos activos',
-    noModules: 'Todavía no hay módulos activos para tu usuario.'
+    noModules: 'Todavía no hay módulos activos para tu usuario.',
+    navigation: 'Navegación principal',
+    quickNav: 'Navegación rápida',
+    toggleMenu: 'Mostrar u ocultar el menú lateral',
+    closeMenu: 'Cerrar menú',
+    menu: 'Menú',
+    tagline: 'Ecosistema Modular - Argentina',
+    sections: {
+      margin: 'GastroMargin (costos)',
+      flow: 'GastroFlow (operativo)',
+      loyal: 'GastroLoyal (clientes)'
+    },
+    short: { margin: 'Margin', flow: 'Flow', loyal: 'Loyal' }
   },
   auth: {
     title: 'Ingresá a tu cuenta',
@@ -424,7 +436,48 @@ export default {
       eraseConfirm: '¿Querés que borremos todos tus datos, tus sellos y tus premios?',
       erasePending: 'Recibimos tu pedido el {date}. Lo atendemos antes del {due}.'
     }
-  },    
+  }, 
+  dashboard: {
+    title: 'Resumen general',
+    noAccess: 'Tu usuario no tiene un resumen para mostrar. Elegí un módulo en el menú.',
+    unavailable: 'No pudimos cargar el resumen de {name}. Probá de nuevo más tarde.',
+    margin: {
+      foodCost: 'Costo de insumos',
+      foodCostSub: 'Cuánto se va en insumos',
+      foodCostNone: 'Faltan costos o precios',
+      foodCostVs: '{delta} vs. {base}',
+      avgMargin: 'Margen promedio',
+      avgMarginSub: 'Sobre insumos',
+      avgMarginHint: 'Objetivo: más de {n} %',
+      atRisk: 'Platos en riesgo o críticos',
+      atRiskSub: 'Requieren acción',
+      atRiskHint: 'Revisar costos',
+      atRiskOk: 'Todo en objetivo',
+      worst: 'Plato más comprometido',
+      seeAll: 'Ver todos los platos',
+      simulator:
+        'Simulador GastroMargin: una suba del +{pct} % en {name} afecta a {n} plato(s). Lo que se va en insumos pasaría de {from} a {to}.',
+      simulatorLink: 'Probar el simulador'
+    },
+    flow: {
+      alerts: 'Días con mucha merma',
+      alertsHint: 'Más de {n} kg en el día',
+      surplus: 'Sobrante: {n}',
+      cardTitle: 'GastroFlow: control de stock',
+      cardSub: 'Debería haber / Hay',
+      noCount: 'Todavía no hay conteos. Cargá el primero en Stock y mermas.',
+      noShortages: 'Sin faltantes en el último conteo.',
+      missing: 'Faltan {qty}',
+      go: 'Ir a Stock y mermas'
+    },
+    loyal: {
+      cardTitle: 'GastroLoyal: clientes inactivos',
+      cardSub: 'Más de {n} días sin venir',
+      recovered: '{n} clientes volvieron este mes',
+      goal: 'Meta: {n} por mes',
+      go: 'Ir a Clientes y sellos'
+    }
+  },     
   modules: {
     margin: 'GastroMargin',
     flow: 'GastroFlow',

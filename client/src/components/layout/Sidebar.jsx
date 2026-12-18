@@ -1,29 +1,54 @@
-// Layout: Sidebar
+// Layout: Sidebar (marca, módulos activos; colapsable en escritorio y cajón en celular)
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard } from 'lucide-react'
+import { LayoutDashboard, X } from 'lucide-react'
 import { useTenantConfig } from '../../hooks/useTenantConfig.js'
 import { visibleModules } from '../../modules.registry.js'
+import BrandLogo from './BrandLogo.jsx'
 
-const linkClass = ({ isActive }) =>
-  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-    isActive ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white'
-  }`
+// Texto del ítem de cada módulo (los textos de es-AR.js, con los overrides del tenant)
+const ITEM_LABEL = { margin: 'escandallo', flow: 'stockTeoricoVsFisico', loyal: 'loyal.title' }
 
-export default function Sidebar() {
+const linkClass = ({ isActive }) => `nav-item${isActive ? ' active' : ''}`
+
+export default function Sidebar({ collapsed, onClose }) {
   const { config, permissions, t } = useTenantConfig()
+  const modules = visibleModules(config, permissions)
+
+  function item(to, Icon, label, end = false) {
+    return (
+      <NavLink to={to} end={end} className={linkClass} title={collapsed ? label : undefined} onClick={onClose}>
+        <Icon aria-hidden="true" />
+        <span className="nav-label">{label}</span>
+      </NavLink>
+    )
+  }
+
   return (
-    <aside className="hidden w-60 shrink-0 flex-col bg-sidebar p-4 text-white md:flex">
-      <div className="mb-6 px-3 text-base font-semibold">{config.branding.name}</div>
-      <nav className="flex flex-col gap-1">
-        <NavLink to="/" end className={linkClass}>
-          <LayoutDashboard size={18} /> {t('app.home')}
-        </NavLink>
-        {visibleModules(config, permissions).map((m) => (
-          <NavLink key={m.id} to={m.path} className={linkClass}>
-            <m.icon size={18} /> {t(`modules.${m.id}`)}
-          </NavLink>
+    <aside className="app-sidebar" id="app-sidebar" aria-label={t('app.navigation')}>
+      <div className="app-brand">
+        <BrandLogo size={24} />
+        <div className="brand-text">
+          <div className="brand-title">{config.branding.name}</div>
+          <div className="brand-subtitle">{t('app.tagline')}</div>
+        </div>
+        <button type="button" className="sidebar-close" onClick={onClose} aria-label={t('app.closeMenu')}>
+          <X size={16} />
+        </button>
+      </div>
+
+      <nav className="sidebar-nav">
+        {item('/', LayoutDashboard, t('app.home'), true)}
+        {modules.map((m) => (
+          <div key={m.id}>
+            <div className="nav-section">{t(`app.sections.${m.id}`)}</div>
+            {item(m.path, m.icon, t(ITEM_LABEL[m.id] ?? `modules.${m.id}`))}
+          </div>
         ))}
       </nav>
+
+      <div className="sidebar-footer">
+        <div className="version-text">LinkinCode v1.0</div>
+      </div>
     </aside>
   )
 }
