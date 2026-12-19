@@ -23,7 +23,10 @@ export async function createTenant({
   cloneFrom,
   color,
   branches,
-  owner
+  owner,
+  plan,
+  modules,
+  limits
 }) {
   if (!template && !cloneFrom) throw new Error('Indicá una plantilla o un tenant a clonar')
 
@@ -39,7 +42,10 @@ export async function createTenant({
   const overrides = {
     tenantId,
     branding: { name, ...(color ? { primaryColor: color } : {}) },
-    ...(branches ? { branches } : {})
+    ...(branches ? { branches } : {}),
+    ...(plan ? { plan } : {}),
+    ...(modules ? { modules } : {}),
+    ...(limits ? { limits } : {})    
   }
   if (!base.branches && !branches) {
     overrides.branches = [{ id: 'principal', name: 'Principal', shifts: [] }]

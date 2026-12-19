@@ -206,11 +206,11 @@ Lista cuando: detecta un desvío en datos de prueba sin tener Margin activo.
 Lista cuando: funciona en celular y la supresión está probada.
 
 ### Fase 5 · Demo y producción
-- [ ] `seed-demo.js`, `demoReset.js`, guion por segmento
-- [ ] Producción, backups cifrados externos con restauración probada, monitoreo
-- [ ] Guía de onboarding y facturación manual
+- [x] `seed-demo.js`, `demoReset.js`, guion por segmento
+- [ ] Producción, backups cifrados externos con restauración probada, monitoreo (en el repo: workflows de backup y restore, `/api/health/deep`, CORS con comodín; falta activarlos en el hosting definitivo, ADR 0004 y 0006)
+- [x] Guía de onboarding y facturación manual
 
-Lista cuando: las 7 combinaciones de módulos funcionan.
+Lista cuando: las 7 combinaciones de módulos funcionan (`server/tests/demo.test.js`).
 
 ### Fase 6 · Venta y primeros clientes
 - [ ] Visitas, mensajes, demos y onboarding

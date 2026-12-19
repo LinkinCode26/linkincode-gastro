@@ -14,14 +14,13 @@ import catalogRoutes from './routes/catalog.js'
 import importRoutes from './routes/import.js'
 import publicLoyalRoutes from './routes/publicLoyal.js'
 import dashboardRoutes from './routes/dashboard.js'
+import mongoose from 'mongoose'
+import { originMatcher } from './core/originMatcher.js'
 
 const app = express()
 app.set('trust proxy', 1) // detrás del proxy de Render/Hetzner: IP real para el rate limit
-const origins = (process.env.CORS_ORIGIN || '')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean)
-app.use(cors({ origin: origins.length ? origins : true }))
+const originAllowed = originMatcher(process.env.CORS_ORIGIN)
+app.use(cors({ origin: (origin, done) => done(null, !origin || originAllowed(origin)) }))
 // La importación manda el CSV en JSON: límite más alto solo para esa ruta (va antes del parser general).
 app.use('/api/import', express.json({ limit: '5mb' }))
 app.use(express.json())
@@ -31,6 +30,15 @@ app.use(
 )
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
+app.get('/api/health/deep', async (_req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) throw new Error('db')
+    await mongoose.connection.db.admin().ping()
+    res.json({ ok: true, db: 'up', uptimeSeconds: Math.round(process.uptime()) })
+  } catch {
+    res.status(503).json({ ok: false, db: 'down' })
+  }
+})
 app.use('/api/public/loyal', publicLoyalRoutes)
 app.use('/api/public', publicRoutes)
 app.use('/api/auth', authRoutes)

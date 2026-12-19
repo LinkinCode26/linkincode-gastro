@@ -1,0 +1,63 @@
+# Prueba de restauración: baja el último backup, lo descifra, lo restaura en un MongoDB descartable y lo verifica.
+# Un backup que nunca se restauró no es un backup. Corre el día 1 de cada mes y a mano desde Actions.
+# Environment "backup-restore" con los secrets de lectura:
+#   BACKUP_AGE_IDENTITY       clave PRIVADA de age (el archivo completo, AGE-SECRET-KEY-...); guardar además una copia offline
+#   BACKUP_S3_ACCESS_KEY_ID, BACKUP_S3_SECRET_ACCESS_KEY, BACKUP_S3_ENDPOINT, BACKUP_BUCKET
+name: Restore test
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    environment: backup-restore
+    timeout-minutes: 30
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci --prefix server
+      - name: Instalar age y rclone
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age rclone
+
+      - name: Bajar el último backup y restaurarlo
+        env:
+          AGE_IDENTITY: ${{ secrets.BACKUP_AGE_IDENTITY }}
+          BACKUP_BUCKET: ${{ secrets.BACKUP_BUCKET }}
+          RCLONE_CONFIG_BK_TYPE: s3
+          RCLONE_CONFIG_BK_PROVIDER: ${{ vars.BACKUP_S3_PROVIDER || 'Cloudflare' }}
+          RCLONE_CONFIG_BK_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_BK_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_BK_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          LATEST=$(rclone lsf "bk:$BACKUP_BUCKET/gastro" -R --files-only | grep -v '\.partial$' | sort | tail -n 1)
+          [ -n "$LATEST" ] || { echo "No hay backups en el destino"; exit 1; }
+          echo "Último backup: $LATEST"
+          echo "BACKUP_NAME=$(basename "$LATEST")" >> "$GITHUB_ENV"
+          printf '%s\n' "$AGE_IDENTITY" > "$RUNNER_TEMP/age.key"
+          rclone cat "bk:$BACKUP_BUCKET/gastro/$LATEST" \
+            | age -d -i "$RUNNER_TEMP/age.key" \
+            | docker run --rm -i --network host mongo:7 mongorestore --host 127.0.0.1 --archive --gzip --drop
+          rm -f "$RUNNER_TEMP/age.key"
+
+      - name: Verificar lo restaurado
+        env:
+          MONGODB_URI_VERIFY: mongodb://127.0.0.1:27017
+        run: node server/scripts/verify-restore.js

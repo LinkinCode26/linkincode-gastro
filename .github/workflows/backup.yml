@@ -1,0 +1,51 @@
+# Backup diario de MongoDB: mongodump -> cifrado con age -> destino externo S3-compatible (R2, B2, etc.).
+# Atlas gratuito no trae backups propios. Pasos de configuración y restauración: docs/produccion.md.
+# Environment "backup" con estos secrets:
+#   MONGODB_URI_BACKUP        usuario de solo lectura (rol read o backup) con la base en la URI
+#   BACKUP_AGE_RECIPIENT      clave PÚBLICA de age (age1...); la privada no se guarda acá
+#   BACKUP_S3_ACCESS_KEY_ID, BACKUP_S3_SECRET_ACCESS_KEY, BACKUP_S3_ENDPOINT, BACKUP_BUCKET
+# Variable opcional BACKUP_S3_PROVIDER (por defecto Cloudflare; con otros: Other, AWS, etc.).
+name: Backup
+
+on:
+  schedule:
+    - cron: '17 6 * * *' # 03:17 en Argentina
+  workflow_dispatch:
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: backup
+    timeout-minutes: 30
+    steps:
+      - name: Instalar age, rclone y jq
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age rclone jq
+
+      - name: Dump cifrado a destino externo
+        env:
+          MONGODB_URI_BACKUP: ${{ secrets.MONGODB_URI_BACKUP }}
+          AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          BACKUP_BUCKET: ${{ secrets.BACKUP_BUCKET }}
+          RCLONE_CONFIG_BK_TYPE: s3
+          RCLONE_CONFIG_BK_PROVIDER: ${{ vars.BACKUP_S3_PROVIDER || 'Cloudflare' }}
+          RCLONE_CONFIG_BK_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_BK_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_BK_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          FILE="gastro/$(date -u +%Y/%m)/gastro-$(date -u +%Y%m%dT%H%M%SZ).archive.gz.age"
+          # Se sube como .partial y recién al terminar bien se renombra: un dump cortado nunca parece un backup.
+          docker run --rm -e URI="$MONGODB_URI_BACKUP" mongo:7 sh -c 'mongodump --uri "$URI" --archive --gzip' \
+            | age -r "$AGE_RECIPIENT" \
+            | rclone rcat "bk:$BACKUP_BUCKET/$FILE.partial"
+          BYTES=$(rclone size "bk:$BACKUP_BUCKET/$FILE.partial" --json | jq .bytes)
+          if [ "$BYTES" -lt 1024 ]; then echo "Backup sospechosamente chico ($BYTES bytes)"; exit 1; fi
+          rclone moveto "bk:$BACKUP_BUCKET/$FILE.partial" "bk:$BACKUP_BUCKET/$FILE"
+          echo "Backup listo: $FILE ($BYTES bytes)"

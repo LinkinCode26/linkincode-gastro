@@ -14,3 +14,6 @@
 - [ ] Resumen general: la tendencia del food cost lee todo el historial de precios (`PriceSnapshot`) del tenant; si crece mucho, traer solo la ventana de 6 meses más el último precio previo de cada insumo.
 - [ ] Resumen general: la tendencia promedia los platos que ya tienen todos sus precios en cada fecha, así que los primeros puntos pueden salir de menos platos que el último.
 - [ ] Resumen general: Loyal publica números de todo el comercio (no por sucursal ni turno); Flow sí es por sucursal.
+- [ ] Demo: los usuarios de demo usan una contraseña fija y pública (`demo1234`); solo es seguro porque los tenants `demo*` tienen datos ficticios.
+- [ ] Backups: la clave privada de age vive como secret del environment `backup-restore`; evaluar una prueba manual trimestral con la copia offline.
+- [ ] `limits.users` y `limits.branches` no se aplican (`create-user.js` solo avisa). Usuarios y config se cambian solo por scripts hasta el SuperAdmin (Fase 7).

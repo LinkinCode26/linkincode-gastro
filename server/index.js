@@ -10,6 +10,9 @@ const PORT = process.env.PORT || 4000
 
 async function start() {
   assertAuthConfig()
+  if (process.env.NODE_ENV === 'production' && !process.env.CORS_ORIGIN) {
+    console.warn('CORS_ORIGIN vacío en producción: cualquier sitio puede llamar a la API (ADR 0004)')
+  }  
   // /api/health responde aunque la base falle: el deploy de prueba no depende de Mongo.
   app.listen(PORT, () => console.log(`API en http://localhost:${PORT}`))
   if (process.env.MONGODB_URI) {

@@ -11,6 +11,11 @@ export function markTenantExempt(schema) {
   return schema
 }
 
+/** ¿Este schema está fuera del aislamiento por tenant? (Tenant y JobLock) */
+export function isTenantExempt(schema) {
+  return exemptSchemas.has(schema)
+}
+
 const FILTER_OPS = [
   'find',
   'findOne',

@@ -13,8 +13,11 @@ import { tenantScope } from '../middlewares/tenantScope.js'
 import { requireModule } from '../middlewares/rbac.js'
 import Tenant from '../models/Tenant.js'
 import JobLock from '../models/JobLock.js'
+import { runDemoReset } from '../jobs/demoReset.js'
 
 export const manifests = [margin, flow, loyal]
+/** Jobs que no son de un módulo: corren una vez para todo el sistema. */
+export const coreJobs = [{ name: 'demo-reset', cron: '0 4 * * *', handler: () => runDemoReset() }]
 const TIMEZONE = 'America/Argentina/Buenos_Aires'
 
 /** Falla al iniciar si un manifiesto está mal armado. */
@@ -61,7 +64,14 @@ export async function runJob(manifest, job, now = new Date()) {
   return { skipped: false, tenants: tenants.length }
 }
 
-export function scheduleJobs(list = manifests) {
+export function scheduleJobs(list = manifests, core = coreJobs) {
+  for (const job of core) {
+    cron.schedule(
+      job.cron,
+      () => job.handler().catch((e) => console.error(`[job ${job.name}]`, e)),
+      { name: job.name, timezone: TIMEZONE }
+    )
+  }
   for (const m of list) {
     for (const job of m.jobs ?? []) {
       cron.schedule(
