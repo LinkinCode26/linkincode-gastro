@@ -48,7 +48,7 @@ export function DishesCard({ data }) {
               from: fmt.pct(sim.from),
               to: fmt.pct(sim.to)
             })}{' '}
-            <Link to="/margin">{t('dashboard.margin.simulatorLink')}</Link>
+            <Link to="/margin/simulador">{t('dashboard.margin.simulatorLink')}</Link>
           </span>
         </p>
       )}

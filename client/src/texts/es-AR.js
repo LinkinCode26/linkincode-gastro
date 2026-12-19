@@ -172,6 +172,14 @@ export default {
       skipped: 'Sin comparar por falta de datos: {n}',
       noResult: 'Ningún plato usa esos insumos.'
     },
+    history: {
+      title: 'Historial de insumos',
+      intro: 'Cómo cambió el costo de cada insumo. Cada cambio queda guardado y no se puede borrar.',
+      choose: 'Elegí un insumo',
+      empty: 'Todavía no hay insumos. Cargá primero las compras.',
+      col: { date: 'Fecha', cost: 'Costo por unidad', change: 'Variación', source: 'Origen' },
+      source: { import: 'Planilla', manual: 'Carga manual' }
+    },    
     alerts: {
       title: 'Alertas',
       none: 'Sin alertas por ahora.',

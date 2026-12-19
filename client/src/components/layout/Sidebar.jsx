@@ -2,11 +2,8 @@
 import { NavLink } from 'react-router-dom'
 import { LayoutDashboard, X } from 'lucide-react'
 import { useTenantConfig } from '../../hooks/useTenantConfig.js'
-import { visibleModules } from '../../modules.registry.js'
+import { visibleModules, visibleSections, sectionTo } from '../../modules.registry.js'
 import BrandLogo from './BrandLogo.jsx'
-
-// Texto del ítem de cada módulo (los textos de es-AR.js, con los overrides del tenant)
-const ITEM_LABEL = { margin: 'escandallo', flow: 'stockTeoricoVsFisico', loyal: 'loyal.title' }
 
 const linkClass = ({ isActive }) => `nav-item${isActive ? ' active' : ''}`
 
@@ -41,7 +38,9 @@ export default function Sidebar({ collapsed, onClose }) {
         {modules.map((m) => (
           <div key={m.id}>
             <div className="nav-section">{t(`app.sections.${m.id}`)}</div>
-            {item(m.path, m.icon, t(ITEM_LABEL[m.id] ?? `modules.${m.id}`))}
+            {visibleSections(m, permissions).map((s) => (
+              <div key={s.id}>{item(sectionTo(m, s), s.icon, t(s.label), s.path === '')}</div>
+            ))}
           </div>
         ))}
       </nav>

@@ -7,7 +7,7 @@ import { fill, useFormat } from '../../hooks/useFormat.js'
 import DataTable from '../../components/layout/DataTable.jsx'
 import KpiCard from '../../components/layout/KpiCard.jsx'
 import PageHead from '../../components/layout/PageHead.jsx'
-import MarginSimulator from '../../components/MarginSimulator.jsx'
+import SectionTabs from '../../components/layout/SectionTabs.jsx'
 import InvoiceParserCSV from '../../components/InvoiceParserCSV.jsx'
 import StatusPill from '../../components/StatusPill.jsx'
 import AlertsPanel from './AlertsPanel.jsx'
@@ -29,7 +29,6 @@ function useDebounced(value, ms) {
 export default function MarginHome() {
   const { t, config } = useTenantConfig()
   const fmt = useFormat()
-  const canSimulate = usePermission('margin:simulate')
   const canImport = usePermission('import:write')
   const { targetMargin, priceAlertDays } = config.rules.margin
 
@@ -142,6 +141,7 @@ export default function MarginHome() {
   return (
     <div className="space-y-6">
       <PageHead title={t('escandallo')} />
+      <SectionTabs moduleId="margin" />
 
       {showImport && canImport && (
         <InvoiceParserCSV
@@ -230,10 +230,7 @@ export default function MarginHome() {
         <DishDetail key={selectedId} dishId={selectedId} onClose={() => setSelectedId(null)} />
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[65fr_35fr]">
-        {canSimulate && <MarginSimulator />}
-        <AlertsPanel alerts={alerts} onSelectDish={setSelectedId} />
-      </div>
+      <AlertsPanel alerts={alerts} onSelectDish={setSelectedId} />
     </div>
   )
 }

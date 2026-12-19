@@ -9,6 +9,8 @@ import PageHead from '../../components/layout/PageHead.jsx'
 import StockAuditPanel from '../../components/StockAuditPanel.jsx'
 import StockCountForm from '../../components/StockCountForm.jsx'
 import WasteLogModal from '../../components/WasteLogModal.jsx'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import SectionTabs from '../../components/layout/SectionTabs.jsx'
 
 const WASTE_DAYS = 30
 const AR_TZ = 'America/Argentina/Buenos_Aires'
@@ -222,63 +224,87 @@ export default function FlowHome() {
         </p>
       )}
 
-      <div className="kpi-grid">
-        <KpiCard
-          label={t('flow.kpi.shortage')}
-          value={s ? fmt.money(s.shortageCost) : '—'}
-          hint={countDate}
-          tone={s ? (s.shortageCost > 0 ? 'danger' : 'ok') : 'neutral'}
-        />
-        <KpiCard
-          label={t('flow.kpi.outOfTolerance')}
-          value={s?.outOfTolerance ?? '—'}
-          hint={fill(t('flow.kpi.outOfToleranceHint'), {
-            n: fmt.num(variance?.tolerancePercent ?? config.rules.flow.varianceTolerancePercent)
-          })}
-          tone={s ? (s.outOfTolerance ? 'warn' : 'ok') : 'neutral'}
-        />
-        <KpiCard
-          label={fill(t('flow.kpi.waste'), { n: WASTE_DAYS })}
-          value={waste ? fmt.money(waste.summary.mermaCost) : '—'}
-          hint={t('flow.kpi.wasteHint')}
-          tone={waste?.summary.mermaCost > 0 ? 'warn' : 'neutral'}
-        />
-        <KpiCard
-          label={t('despostes')}
-          value={waste ? fmt.money(waste.summary.desposteCost) : '—'}
-          hint={t('flow.kpi.desposteHint')}
-        />
-      </div>
+      <SectionTabs moduleId="flow" />
 
-      <StockAuditPanel
-        data={variance}
-        counts={counts}
-        selectedId={countId}
-        onSelect={(id) => setPick({ branchId, id })}
-      />
-
-      <div className="grid gap-4 lg:grid-cols-[65fr_35fr]">
-        <WasteList waste={waste} />
-        <AlertsCard waste={waste} />
-      </div>
-
-      <section className="space-y-3 rounded-card border border-border bg-surface p-4 shadow-card">
-        <h2 className="text-base font-semibold">{t('flow.stock.title')}</h2>
-        {stock?.summary.negative > 0 && (
-          <p className="text-sm text-warn">{t('flow.stock.negative')}</p>
-        )}
-        {stock?.unmatchedSales > 0 && (
-          <p className="text-sm text-warn">
-            {fill(t('flow.audit.unmatchedSales'), { n: stock.unmatchedSales })}
-          </p>
-        )}
-        <DataTable
-          columns={stockColumns}
-          rows={stock?.items ?? []}
-          rowKey="ingredientId"
-          empty={t('flow.stock.empty')}
+      <Routes>
+        <Route
+          index
+          element={
+            <>
+              <div className="kpi-grid">
+                <KpiCard
+                  label={t('flow.kpi.shortage')}
+                  value={s ? fmt.money(s.shortageCost) : '—'}
+                  hint={countDate}
+                  tone={s ? (s.shortageCost > 0 ? 'danger' : 'ok') : 'neutral'}
+                />
+                <KpiCard
+                  label={t('flow.kpi.outOfTolerance')}
+                  value={s?.outOfTolerance ?? '—'}
+                  hint={fill(t('flow.kpi.outOfToleranceHint'), {
+                    n: fmt.num(variance?.tolerancePercent ?? config.rules.flow.varianceTolerancePercent)
+                  })}
+                  tone={s ? (s.outOfTolerance ? 'warn' : 'ok') : 'neutral'}
+                />
+              </div>
+              <StockAuditPanel
+                data={variance}
+                counts={counts}
+                selectedId={countId}
+                onSelect={(id) => setPick({ branchId, id })}
+              />
+            </>
+          }
         />
-      </section>
+        <Route
+          path="stock"
+          element={
+            <section className="space-y-3 rounded-card border border-border bg-surface p-4 shadow-card">
+              <h2 className="text-base font-semibold">{t('flow.stock.title')}</h2>
+              {stock?.summary.negative > 0 && (
+                <p className="text-sm text-warn">{t('flow.stock.negative')}</p>
+              )}
+              {stock?.unmatchedSales > 0 && (
+                <p className="text-sm text-warn">
+                  {fill(t('flow.audit.unmatchedSales'), { n: stock.unmatchedSales })}
+                </p>
+              )}
+              <DataTable
+                columns={stockColumns}
+                rows={stock?.items ?? []}
+                rowKey="ingredientId"
+                empty={t('flow.stock.empty')}
+              />
+            </section>
+          }
+        />
+
+        <Route
+          path="mermas"
+          element={
+            <>
+              <div className="kpi-grid">
+                <KpiCard
+                  label={fill(t('flow.kpi.waste'), { n: WASTE_DAYS })}
+                  value={waste ? fmt.money(waste.summary.mermaCost) : '—'}
+                  hint={t('flow.kpi.wasteHint')}
+                  tone={waste?.summary.mermaCost > 0 ? 'warn' : 'neutral'}
+                />
+                <KpiCard
+                  label={t('despostes')}
+                  value={waste ? fmt.money(waste.summary.desposteCost) : '—'}
+                  hint={t('flow.kpi.desposteHint')}
+                />
+              </div>
+              <div className="grid gap-4 lg:grid-cols-[65fr_35fr]">
+                <WasteList waste={waste} />
+                <AlertsCard waste={waste} />
+              </div>
+            </>
+          }
+        />
+        <Route path="*" element={<Navigate to="/flow" replace />} />
+      </Routes>
     </div>
   )
 }
