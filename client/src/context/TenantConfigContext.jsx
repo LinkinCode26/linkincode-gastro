@@ -80,6 +80,12 @@ export function TenantConfigProvider({ children }) {
     setStatus('anon')
   }, [])
 
+  /** Reemplaza la config en memoria después de guardar ajustes (sin recargar la sesión). */
+  const updateConfig = useCallback(
+    (next) => setSession((s) => (s ? { ...s, config: next } : s)),
+    []
+  )  
+
   useEffect(() => {
     window.addEventListener(UNAUTHORIZED_EVENT, logout)
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, logout)
@@ -125,11 +131,12 @@ export function TenantConfigProvider({ children }) {
       setShift,
       login,
       logout,
+      updateConfig,
       reload: boot,
       // Texto para el comerciante: terminology del tenant por encima de es-AR.
       t: (key) => config?.terminology?.[key] ?? lookup(texts, key) ?? key
     }
-  }, [status, error, brand, config, session, branchId, shift, setBranchId, login, logout, boot])
+  }, [status, error, brand, config, session, branchId, shift, setBranchId, login, logout, updateConfig, boot])
 
   return <TenantConfigContext.Provider value={value}>{children}</TenantConfigContext.Provider>
 }

@@ -72,3 +72,13 @@ export async function createTenant({
   }
   return { config, owner: ownerInfo }
 }
+
+/** Cambia módulos o reglas de un tenant activo. Se valida con el esquema v1 antes de guardar. */
+export async function updateTenantSettings(tenantId, patch) {
+  const doc = await Tenant.findOne({ tenantId, active: true }).lean()
+  if (!doc) return null
+  const config = buildTenantConfig(doc.config, patch)
+  await Tenant.updateOne({ tenantId }, { $set: { config } })
+  invalidateTenantConfig(tenantId)
+  return config
+}

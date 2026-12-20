@@ -485,7 +485,32 @@ export default {
       goal: 'Meta: {n} por mes',
       go: 'Ir a Clientes y sellos'
     }
-  },     
+  },
+  settings: {
+    nav: 'Ajustes del Sistema',
+    title: 'Ajustes del sistema',
+    saved: 'Listo, guardamos los cambios.',
+    modules: {
+      title: 'Módulos contratados',
+      desc: {
+        margin: 'Rentabilidad por plato',
+        flow: 'Stock, desvíos y mermas',
+        loyal: 'Clientes y sellos'
+      },
+      locked: 'Los módulos los activa Linkincode según tu suscripción. Para sumar o quitar uno, escribinos.',
+      combos: 'Cualquier combinación funciona (7 de 7):',
+      keepData: 'Apagar un módulo no borra sus datos.'
+    },
+    rules: {
+      title: 'Reglas',
+      save: 'Guardar cambios',
+      saving: 'Guardando…',
+      targetMargin: 'Margen objetivo (%)',
+      wasteAlertKg: 'Alerta de merma (kg)',
+      inactiveDays: 'Días para considerar inactivo',
+      stampsPerReward: 'Sellos por premio'
+    }
+  },       
   modules: {
     margin: 'GastroMargin',
     flow: 'GastroFlow',

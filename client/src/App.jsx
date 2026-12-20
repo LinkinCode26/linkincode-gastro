@@ -14,6 +14,7 @@ import HomeView from './views/HomeView.jsx'
 
 // La tarjeta del cliente se abre sin login (/tarjeta/:código) y carga aparte.
 const PublicCardView = lazy(() => import('./views/PublicCardView.jsx'))
+const SettingsView = lazy(() => import('./views/SettingsView.jsx'))
 
 function Shell() {
   const { config, permissions, t } = useTenantConfig()
@@ -32,6 +33,9 @@ function Shell() {
               {modules.map((m) => (
                 <Route key={m.id} path={`${m.path}/*`} element={<m.Component />} />
               ))}
+              {permissions.includes('config:write') && (
+                <Route path="/ajustes" element={<SettingsView />} />
+              )}              
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

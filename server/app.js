@@ -16,6 +16,7 @@ import publicLoyalRoutes from './routes/publicLoyal.js'
 import dashboardRoutes from './routes/dashboard.js'
 import mongoose from 'mongoose'
 import { originMatcher } from './core/originMatcher.js'
+import settingsRoutes from './routes/settings.js'
 
 const app = express()
 app.set('trust proxy', 1) // detrás del proxy de Render/Hetzner: IP real para el rate limit
@@ -45,6 +46,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/catalog', protect, tenantScope, catalogRoutes)
 app.use('/api/import', protect, tenantScope, importRoutes)
 app.use('/api/dashboard', protect, tenantScope, dashboardRoutes)
+app.use('/api/settings', protect, tenantScope, settingsRoutes)
 mountModules(app) // /api/margin, /api/flow, /api/loyal (requireModule por tenant)
 
 app.use('/api', (_req, res) =>

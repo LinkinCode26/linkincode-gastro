@@ -1,6 +1,6 @@
 // Layout: Sidebar (marca, módulos activos; colapsable en escritorio y cajón en celular)
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, X } from 'lucide-react'
+import { LayoutDashboard, Settings, X } from 'lucide-react'
 import { useTenantConfig } from '../../hooks/useTenantConfig.js'
 import { visibleModules, visibleSections, sectionTo } from '../../modules.registry.js'
 import BrandLogo from './BrandLogo.jsx'
@@ -46,6 +46,7 @@ export default function Sidebar({ collapsed, onClose }) {
       </nav>
 
       <div className="sidebar-footer">
+        {permissions.includes('config:write') && item('/ajustes', Settings, t('settings.nav'))}
         <div className="version-text">LinkinCode v1.0</div>
       </div>
     </aside>
