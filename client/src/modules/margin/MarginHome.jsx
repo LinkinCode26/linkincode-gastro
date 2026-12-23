@@ -12,6 +12,7 @@ import InvoiceParserCSV from '../../components/InvoiceParserCSV.jsx'
 import StatusPill from '../../components/StatusPill.jsx'
 import AlertsPanel from './AlertsPanel.jsx'
 import DishDetail from './DishDetail.jsx'
+import Modal from '../../components/layout/Modal.jsx'
 
 const STATUSES = ['healthy', 'tight', 'review', 'critical', 'incomplete']
 const fieldClass =
@@ -227,7 +228,9 @@ export default function MarginHome() {
       </div>
 
       {selectedId && (
-        <DishDetail key={selectedId} dishId={selectedId} onClose={() => setSelectedId(null)} />
+        <Modal label={t('escandallo')} onClose={() => setSelectedId(null)}>
+          <DishDetail key={selectedId} dishId={selectedId} />
+        </Modal>
       )}
 
       <AlertsPanel alerts={alerts} onSelectDish={setSelectedId} />

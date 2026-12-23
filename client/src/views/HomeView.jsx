@@ -7,7 +7,8 @@ import { fill, useFormat } from '../hooks/useFormat.js'
 import { visibleModules } from '../modules.registry.js'
 import KpiCard from '../components/layout/KpiCard.jsx'
 import PageHead from '../components/layout/PageHead.jsx'
-import { AreaSpark, BarSpark } from '../components/charts/Sparks.jsx'
+import { Trash2 } from 'lucide-react'
+import { AreaSpark, BarSpark, IconBadge, Ring } from '../components/charts/Sparks.jsx'
 import { DishesCard, FlowCard, LoyalCard, PriceAlertsCard } from '../components/dashboard/DashboardCards.jsx'
 
 const STATUS_TONE = { healthy: 'ok', tight: 'warn', review: 'danger', critical: 'danger' }
@@ -65,7 +66,8 @@ function flowKpis(d, t, fmt) {
       sub: t('merma'),
       value: fmt.money(d.waste.mermaCost),
       hint: t('flow.kpi.wasteHint'),
-      tone: d.waste.mermaCost > 0 ? 'warn' : 'neutral'
+      tone: d.waste.mermaCost > 0 ? 'warn' : 'neutral',
+      art: <IconBadge icon={Trash2} tone={d.waste.mermaCost > 0 ? 'warn' : 'ok'} />
     },
     {
       label: t('flow.kpi.shortage'),
@@ -95,7 +97,8 @@ function loyalKpis(d, t) {
       label: t('loyal.kpi.reactivated'),
       value: `${d.reactivated} / ${d.reactivationGoal}`,
       hint: fill(t('loyal.kpi.reactivatedHint'), { n: d.reactivationGoal }),
-      tone: d.reactivated >= d.reactivationGoal ? 'ok' : 'neutral'
+      tone: d.reactivated >= d.reactivationGoal ? 'ok' : 'neutral',
+      art: <Ring value={d.reactivationGoal > 0 ? d.reactivated / d.reactivationGoal : 1} />
     },
     {
       label: t('loyal.kpi.inactive'),

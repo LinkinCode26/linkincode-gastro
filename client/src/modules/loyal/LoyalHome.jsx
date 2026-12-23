@@ -12,6 +12,8 @@ import DataRequestsPanel from './DataRequestsPanel.jsx'
 import InactivePanel from './InactivePanel.jsx'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import SectionTabs from '../../components/layout/SectionTabs.jsx'
+import { Clock, Gift, QrCode } from 'lucide-react'
+import { IconBadge, Ring } from '../../components/charts/Sparks.jsx'
 
 export default function LoyalHome() {
   const { t } = useTenantConfig()
@@ -71,23 +73,27 @@ export default function LoyalHome() {
                     label={t('loyal.kpi.customers')}
                     value={s?.customers ?? '—'}
                     hint={s ? fill(t('loyal.kpi.customersHint'), { n: s.optedIn }) : undefined}
+                    art={<IconBadge icon={Gift} />}
                   />
                   <KpiCard
                     label={t('loyal.kpi.inactive')}
                     value={s?.inactive ?? '—'}
                     hint={s ? fill(t('loyal.kpi.inactiveHint'), { n: s.inactiveDays }) : undefined}
                     tone={s ? (s.inactive ? 'warn' : 'ok') : 'neutral'}
+                    art={<IconBadge icon={Clock} tone={s ? (s.inactive ? 'warn' : 'ok') : 'brand'} />}
                   />
                   <KpiCard
                     label={t('loyal.kpi.reactivated')}
                     value={s ? `${s.reactivated} / ${s.reactivationGoal}` : '—'}
                     hint={s ? fill(t('loyal.kpi.reactivatedHint'), { n: s.reactivationGoal }) : undefined}
                     tone={s ? (s.reactivated >= s.reactivationGoal ? 'ok' : 'neutral') : 'neutral'}
+                    art={<Ring value={s ? (s.reactivationGoal > 0 ? s.reactivated / s.reactivationGoal : 1) : 0} />}
                   />
                   <KpiCard
                     label={t('loyal.kpi.stamps')}
                     value={s?.stamps ?? '—'}
                     hint={s ? fill(t('loyal.kpi.stampsHint'), { n: s.redeems }) : undefined}
+                    art={<IconBadge icon={QrCode} />}
                   />
                 </div>
               )}

@@ -78,3 +78,21 @@ export function Ring({ value }) {
     </svg>
   )
 }
+
+const BADGE = {
+  brand: 'bg-brand-soft text-brand',
+  ok: 'bg-ok-soft text-ok',
+  warn: 'bg-warn-soft text-warn',
+  danger: 'bg-danger-soft text-danger'
+}
+
+export function IconBadge({ icon: Icon, tone = 'brand' }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid size-[46px] shrink-0 place-items-center rounded-full ${BADGE[tone] ?? BADGE.brand}`}
+    >
+      <Icon size={22} />
+    </span>
+  )
+}

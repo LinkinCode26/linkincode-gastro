@@ -2,6 +2,8 @@
 import { useTenantConfig } from '../hooks/useTenantConfig.js'
 import { fill, useFormat } from '../hooks/useFormat.js'
 import DataTable from './layout/DataTable.jsx'
+import { useState } from 'react'
+import { Scale } from 'lucide-react'
 
 const AR_TZ = 'America/Argentina/Buenos_Aires'
 const STATUS_STYLES = {
@@ -12,10 +14,15 @@ const STATUS_STYLES = {
 }
 const fieldClass =
   'rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-ink focus:outline-2 focus:outline-brand'
+const FILTERS = ['all', 'shortage', 'surplus', 'ok']
 
-export default function StockAuditPanel({ data, counts, selectedId, onSelect }) {
+export default function StockAuditPanel({ data, counts, selectedId, onSelect, onCount }) {
   const { t, config } = useTenantConfig()
   const fmt = useFormat()
+  const [filter, setFilter] = useState('all')
+  const lines = data?.lines ?? []
+  const countOf = (f) => (f === 'all' ? lines.length : lines.filter((l) => l.status === f).length)
+  const visible = filter === 'all' ? lines : lines.filter((l) => l.status === filter)
   const date = new Intl.DateTimeFormat(config.locale, { dateStyle: 'medium', timeZone: AR_TZ })
   const countLabel = (c) => `${date.format(new Date(c.countedAt))}${c.warehouse ? ` · ${c.warehouse}` : ''}`
 
@@ -83,7 +90,23 @@ export default function StockAuditPanel({ data, counts, selectedId, onSelect }) 
       </header>
 
       {!data && <p className="text-sm text-muted">{t('app.loading')}</p>}
-      {data && !data.count && <p className="text-sm text-muted">{t('flow.audit.noCount')}</p>}
+      {data && !data.count && (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-10 text-center">
+          <span className="grid size-12 place-items-center rounded-full bg-brand-soft text-brand">
+            <Scale size={22} aria-hidden="true" />
+          </span>
+          <p className="max-w-sm text-sm text-muted">{t('flow.audit.noCount')}</p>
+          {onCount && (
+            <button
+              type="button"
+              onClick={onCount}
+              className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white"
+            >
+              {t('flow.countButton')}
+            </button>
+          )}
+        </div>
+      )}
 
       {data?.count && (
         <>
@@ -99,7 +122,24 @@ export default function StockAuditPanel({ data, counts, selectedId, onSelect }) 
           {data.summary.noBase > 0 && (
             <p className="text-sm text-muted">{t('flow.audit.noBaseHint')}</p>
           )}
-          <DataTable columns={columns} rows={data.lines} rowKey="ingredientId" />
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('flow.audit.filter')}>
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={filter === f}
+                onClick={() => setFilter(f)}
+                className={`rounded-pill border px-3 py-1 text-sm ${
+                  filter === f
+                    ? 'border-brand bg-brand-soft font-medium text-brand'
+                    : 'border-border text-muted hover:text-ink'
+                }`}
+              >
+                {t(`flow.audit.filters.${f}`)} <span className="tabular-nums">({countOf(f)})</span>
+              </button>
+            ))}
+          </div>
+          <DataTable columns={columns} rows={visible} rowKey="ingredientId" />
         </>
       )}
     </section>

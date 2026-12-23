@@ -11,6 +11,9 @@ import StockCountForm from '../../components/StockCountForm.jsx'
 import WasteLogModal from '../../components/WasteLogModal.jsx'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import SectionTabs from '../../components/layout/SectionTabs.jsx'
+import { Package, Scale, Trash2, TrendingDown } from 'lucide-react'
+import { IconBadge } from '../../components/charts/Sparks.jsx'
+import Modal from '../../components/layout/Modal.jsx'
 
 const WASTE_DAYS = 30
 const AR_TZ = 'America/Argentina/Buenos_Aires'
@@ -215,7 +218,11 @@ export default function FlowHome() {
         )}
       </PageHead>
 
-      {panel === 'count' && <StockCountForm onSaved={saved} onClose={() => setPanel(null)} />}
+      {panel === 'count' && (
+        <Modal label={t('flow.count.title')} size="max-w-2xl" onClose={() => setPanel(null)}>
+          <StockCountForm onSaved={saved} />
+        </Modal>
+      )}
       {panel === 'waste' && <WasteLogModal onSaved={saved} onClose={() => setPanel(null)} />}
 
       {error && (
@@ -237,6 +244,7 @@ export default function FlowHome() {
                   value={s ? fmt.money(s.shortageCost) : '—'}
                   hint={countDate}
                   tone={s ? (s.shortageCost > 0 ? 'danger' : 'ok') : 'neutral'}
+                  art={<IconBadge icon={TrendingDown} tone={s ? (s.shortageCost > 0 ? 'danger' : 'ok') : 'brand'} />}
                 />
                 <KpiCard
                   label={t('flow.kpi.outOfTolerance')}
@@ -245,6 +253,7 @@ export default function FlowHome() {
                     n: fmt.num(variance?.tolerancePercent ?? config.rules.flow.varianceTolerancePercent)
                   })}
                   tone={s ? (s.outOfTolerance ? 'warn' : 'ok') : 'neutral'}
+                  art={<IconBadge icon={Package} tone={s ? (s.outOfTolerance ? 'warn' : 'ok') : 'brand'} />}
                 />
               </div>
               <StockAuditPanel
@@ -252,6 +261,7 @@ export default function FlowHome() {
                 counts={counts}
                 selectedId={countId}
                 onSelect={(id) => setPick({ branchId, id })}
+                onCount={canWrite ? () => setPanel('count') : undefined}                
               />
             </>
           }
@@ -289,11 +299,13 @@ export default function FlowHome() {
                   value={waste ? fmt.money(waste.summary.mermaCost) : '—'}
                   hint={t('flow.kpi.wasteHint')}
                   tone={waste?.summary.mermaCost > 0 ? 'warn' : 'neutral'}
+                  art={<IconBadge icon={Trash2} tone={waste?.summary.mermaCost > 0 ? 'warn' : 'ok'} />}
                 />
                 <KpiCard
                   label={t('despostes')}
                   value={waste ? fmt.money(waste.summary.desposteCost) : '—'}
                   hint={t('flow.kpi.desposteHint')}
+                  art={<IconBadge icon={Scale} />}
                 />
               </div>
               <div className="grid gap-4 lg:grid-cols-[65fr_35fr]">

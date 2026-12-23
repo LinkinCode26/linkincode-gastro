@@ -8,14 +8,33 @@ import { useDebounced } from '../../hooks/useDebounced.js'
 import { fill } from '../../hooks/useFormat.js'
 import { CODE_LENGTH, cardUrl, normalizeCode } from '../../services/loyalLinks.js'
 import QRScanner, { canScan } from '../../components/QRScanner.jsx'
+import { UserPlus } from 'lucide-react'
+import Modal from '../../components/layout/Modal.jsx'
 
 const fieldClass =
   'rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-ink focus:outline-2 focus:outline-brand'
 const primaryBtn =
-  'rounded-lg bg-brand px-4 py-1.5 text-sm font-medium text-white disabled:opacity-60'
+  'min-h-10 rounded-lg bg-brand px-4 py-1.5 text-sm font-medium text-white disabled:opacity-60'
 const ghostBtn =
-  'rounded-lg border border-border px-4 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-60'
+  'min-h-10 rounded-lg border border-border px-4 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-60'
 const boxClass = 'space-y-3 rounded-card border border-border bg-surface p-4 shadow-card'
+
+function StampDots({ stamps, total }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <li
+          key={i}
+          className={`grid size-6 place-items-center rounded-full border text-[10px] ${
+            i < stamps ? 'border-brand bg-brand text-white' : 'border-border bg-surface text-muted'
+          }`}
+        >
+          {i < stamps ? '✓' : i + 1}
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 function CardLink({ code }) {
   const { t } = useTenantConfig()
@@ -76,8 +95,8 @@ function RegisterForm({ onCreated }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className={boxClass}>
-      <h2 className="text-base font-semibold">{t('loyal.register.title')}</h2>
+    <form onSubmit={onSubmit} className="space-y-3">
+      <h2 className="pr-10 text-base font-semibold">{t('loyal.register.title')}</h2>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block text-sm">
           {t('loyal.register.name')}
@@ -223,6 +242,7 @@ export default function CounterPanel({ onChanged }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [registering, setRegistering] = useState(false)  
 
   useEffect(() => {
     let alive = true
@@ -286,7 +306,17 @@ export default function CounterPanel({ onChanged }) {
   return (
     <div className="space-y-6">
       <section className={boxClass}>
-        <h2 className="text-base font-semibold">{t('loyal.counter.title')}</h2>
+         <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-base font-semibold">{t('loyal.counter.title')}</h2>
+          <button
+            type="button"
+            className={`${ghostBtn} ml-auto inline-flex items-center gap-2`}
+            onClick={() => setRegistering(true)}
+          >
+            <UserPlus size={16} aria-hidden="true" />
+            {t('loyal.register.title')}
+          </button>
+        </div>
         <p className="text-sm text-muted">{t('loyal.counter.intro')}</p>
         <div className="flex flex-wrap items-center gap-3">
           <input
@@ -337,6 +367,9 @@ export default function CounterPanel({ onChanged }) {
                 {c.rewardsAvailable > 0 && ` · ${fill(t('loyal.counter.rewards'), { n: c.rewardsAvailable })}`}
                 {c.phone && ` · +${c.phone}`}
               </p>
+              <div className="mt-2">
+                <StampDots stamps={c.stamps} total={c.stampsPerReward} />
+              </div>              
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={busy} className={primaryBtn} onClick={() => act('stamp', { customerId: c.id })}>
@@ -404,13 +437,18 @@ export default function CounterPanel({ onChanged }) {
         )}
       </section>
 
-      <RegisterForm
-        onCreated={(customer) => {
-          setError(null)
-          setCurrent({ customer, kind: 'created' })
-          changed()
-        }}
-      />
+      {registering && (
+        <Modal label={t('loyal.register.title')} size="max-w-2xl" onClose={() => setRegistering(false)}>
+          <RegisterForm
+            onCreated={(customer) => {
+              setRegistering(false)
+              setError(null)
+              setCurrent({ customer, kind: 'created' })
+              changed()
+            }}
+          />
+        </Modal>
+      )}
     </div>
   )
 }

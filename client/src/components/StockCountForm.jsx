@@ -8,7 +8,7 @@ import DataTable from './layout/DataTable.jsx'
 const fieldClass =
   'rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-ink focus:outline-2 focus:outline-brand'
 
-export default function StockCountForm({ onSaved, onClose }) {
+export default function StockCountForm({ onSaved }) {
   const { t, config, branchId } = useTenantConfig()
   const warehouses = config.rules.flow.warehouses
   const [ingredients, setIngredients] = useState(null)
@@ -82,16 +82,9 @@ export default function StockCountForm({ onSaved, onClose }) {
   ]
 
   return (
-    <section className="space-y-4 rounded-card border border-border bg-surface p-4 shadow-card">
-      <header className="flex items-center gap-3">
+    <section className="space-y-4">
+      <header className="flex items-center gap-3 pr-10">
         <h2 className="text-lg font-semibold">{t('flow.count.title')}</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="ml-auto text-sm text-muted hover:text-ink"
-        >
-          {t('flow.count.close')}
-        </button>
       </header>
       <p className="text-sm text-muted">{t('flow.count.intro')}</p>
 
@@ -132,7 +125,7 @@ export default function StockCountForm({ onSaved, onClose }) {
 
       {!ingredients && !error && <p className="text-sm text-muted">{t('app.loading')}</p>}
       {ingredients && (
-        <div className="max-h-96 overflow-y-auto">
+        <div className="max-h-[45vh] overflow-y-auto">
           <DataTable columns={columns} rows={rows} rowKey="_id" empty={t('flow.count.empty')} />
         </div>
       )}

@@ -31,6 +31,7 @@ export default {
     quickNav: 'Navegación rápida',
     toggleMenu: 'Mostrar u ocultar el menú lateral',
     closeMenu: 'Cerrar menú',
+    close: 'Cerrar',    
     menu: 'Menú',
     tagline: 'Ecosistema Modular - Argentina',
     sections: {
@@ -42,11 +43,14 @@ export default {
   },
   auth: {
     title: 'Ingresá a tu cuenta',
+    pitch: 'Costos, stock y clientes de tu local, en un solo lugar.',
     email: 'Correo',
     password: 'Contraseña',
     pin: 'PIN de turno',
-    usePin: 'Entrar con PIN de turno',
-    usePassword: 'Entrar con contraseña',
+    tabPassword: 'Contraseña',
+    tabPin: 'PIN de turno',
+    showSecret: 'Mostrar',
+    hideSecret: 'Ocultar',
     submit: 'Ingresar',
     submitting: 'Ingresando…'
   },
@@ -170,16 +174,31 @@ export default {
       newBelow: 'Pasan a estar bajo la meta',
       avgDelta: 'Cambio promedio del margen',
       skipped: 'Sin comparar por falta de datos: {n}',
-      noResult: 'Ningún plato usa esos insumos.'
+      noResult: 'Ningún plato usa esos insumos.',
+      stepChanges: 'Qué insumos suben',
+      stepImpact: 'Cómo quedan tus platos',
+      costFrom: 'Costo por unidad: {from} → {to}',
+      crossed: 'Pasa bajo la meta',
+      target: 'Meta {n} %',
+      legendBefore: 'Antes',
+      legendAfter: 'Después',
+      verdictBad: 'Con estos cambios, {n} plato(s) quedarían bajo la meta de margen.',
+      verdictOk: 'Ningún plato queda bajo la meta con estos cambios.',
+      idle: 'Elegí un insumo, ajustá la suba y tocá Simular para ver el impacto en cada plato.',      
     },
     history: {
       title: 'Historial de insumos',
       intro: 'Cómo cambió el costo de cada insumo. Cada cambio queda guardado y no se puede borrar.',
-      choose: 'Elegí un insumo',
+      search: 'Buscar insumo',
       empty: 'Todavía no hay insumos. Cargá primero las compras.',
-      col: { date: 'Fecha', cost: 'Costo por unidad', change: 'Variación', source: 'Origen' },
+      noMatch: 'Ningún insumo coincide con la búsqueda.',
+      view: 'Ver historial',
+      current: 'Costo actual',
+      first: 'Primer registro',
+      total: 'Variación acumulada',
+      col: { name: 'Insumo', date: 'Fecha', cost: 'Costo por unidad', updated: 'Última actualización', change: 'Variación', source: 'Origen' },
       source: { import: 'Planilla', manual: 'Carga manual' }
-    },    
+    },  
     alerts: {
       title: 'Alertas',
       none: 'Sin alertas por ahora.',
@@ -227,7 +246,9 @@ export default {
         shortage: 'Faltante',
         surplus: 'Sobrante',
         noBase: 'Sin conteo anterior'
-      }
+      },
+      filter: 'Filtrar por estado',
+      filters: { all: 'Todos', shortage: 'Faltantes', surplus: 'Sobrantes', ok: 'En orden' },      
     },
     stock: {
       title: 'Stock de hoy (teórico)',

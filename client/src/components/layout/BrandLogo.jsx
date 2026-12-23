@@ -2,12 +2,12 @@
 import { useId } from 'react'
 import { useTenantConfig } from '../../hooks/useTenantConfig.js'
 
-export default function BrandLogo({ size = 24 }) {
+export default function BrandLogo({ size = 24, logo: logoProp }) {
   const { config } = useTenantConfig()
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '') // ids únicos: el logo se dibuja más de una vez
   const blue = `${uid}-blue`
   const cyan = `${uid}-cyan`
-  const logo = config?.branding?.logo
+  const logo = logoProp ?? config?.branding?.logo
 
   return (
     <span className="brand-logo" aria-hidden="true">

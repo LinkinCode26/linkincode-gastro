@@ -10,7 +10,7 @@ import StatusPill from '../../components/StatusPill.jsx'
 
 const TONES = { healthy: 'ok', tight: 'warn', review: 'danger', critical: 'danger' }
 
-export default function DishDetail({ dishId, onClose }) {
+export default function DishDetail({ dishId }) {
   const { t, config } = useTenantConfig()
   const fmt = useFormat()
   const [dish, setDish] = useState(null)
@@ -106,17 +106,10 @@ export default function DishDetail({ dishId, onClose }) {
   ]
 
   return (
-    <section className="space-y-4 rounded-card border border-border bg-surface p-4 shadow-card">
-      <header className="flex flex-wrap items-center gap-3">
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-center gap-3 pr-10">
         <h2 className="text-lg font-semibold">{dish.name}</h2>
         <StatusPill status={dish.status} issue={dish.issue} />
-        <button
-          type="button"
-          onClick={onClose}
-          className="ml-auto text-sm text-muted hover:text-ink"
-        >
-          {t('margin.detail.close')}
-        </button>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -154,6 +147,6 @@ export default function DishDetail({ dishId, onClose }) {
           />
         </div>
       )}
-    </section>
+    </div>
   )
 }

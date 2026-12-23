@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import api, { errorMessage } from '../services/api.js'
 import { useTenantConfig } from '../hooks/useTenantConfig.js'
 import { fill, INPUT_UNITS, toBaseQuantity } from '../hooks/useFormat.js'
+import Modal from './layout/Modal.jsx'
 
 const TYPES = ['vencimiento', 'preparacion', 'rotura', 'consumo', 'desposte', 'otro']
 const fieldClass =
@@ -34,12 +35,6 @@ export default function WasteLogModal({ onSaved, onClose }) {
     }
   }, [])
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
   const ingredient = ingredients.find((i) => i._id === ingredientId)
   const unitLabel = INPUT_UNITS[ingredient?.baseUnit]?.label ?? ''
   const amount = Number(quantity)
@@ -67,19 +62,9 @@ export default function WasteLogModal({ onSaved, onClose }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="waste-title"
-    >
-      <form
-        onSubmit={onSubmit}
-        className="w-full max-w-md space-y-3 rounded-card border border-border bg-surface p-6 shadow-card"
-      >
-        <h2 id="waste-title" className="text-lg font-semibold">
-          {t('flow.waste.title')}
-        </h2>
+    <Modal label={t('flow.waste.title')} size="max-w-md" onClose={onClose}>
+      <form onSubmit={onSubmit} className="space-y-3">
+        <h2 className="pr-10 text-lg font-semibold">{t('flow.waste.title')}</h2>
 
         <label className="block text-sm">
           {t('flow.waste.ingredient')}
@@ -192,6 +177,6 @@ export default function WasteLogModal({ onSaved, onClose }) {
           </button>
         </div>
       </form>
-    </div>
+    </Modal>
   )
 }
