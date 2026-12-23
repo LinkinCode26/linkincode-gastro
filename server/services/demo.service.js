@@ -30,6 +30,7 @@ import {
   monthStart
 } from './loyal.service.js'
 import { createTenant } from './tenant.service.js'
+import { hasPermission } from '../core/permissions.js'
 
 export const DEMO_PASSWORD = 'demo1234'
 export const DEMO_PIN = '1234'
@@ -562,6 +563,17 @@ export async function seedDemoData(config, { now = new Date(), bcryptRounds = 10
 
 /** Solo los tenants de demo se reinician: plan "demo" y un id que empieza con "demo". Los dos, por seguridad. */
 export const isDemoTenant = (doc) => doc?.config?.plan === 'demo' && /^demo/.test(doc.tenantId ?? '')
+
+const DEMO_VIEW = { margin: 'margin:read', flow: 'flow:read', loyal: 'loyal:stamp' }
+
+/** Accesos rápidos del login (solo roles con algo que ver). En un cliente real devuelve undefined. */
+export function demoAccess(config) {
+  if (!isDemoTenant({ tenantId: config.tenantId, config })) return
+  const users = DEMO_USERS.filter(([, , role]) =>
+    Object.entries(DEMO_VIEW).some(([id, perm]) => config.modules[id] && hasPermission(role, perm))
+  ).map(([local, , role]) => ({ role, email: demoEmail(config.tenantId, local) }))
+  return { password: DEMO_PASSWORD, pin: DEMO_PIN, users }
+}
 
 /**
  * Borra todos los datos del tenant de demo y los vuelve a cargar. Los datos de los clientes reales

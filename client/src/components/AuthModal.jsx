@@ -26,18 +26,27 @@ function Field({ icon: Icon, label, children }) {
 
 export default function AuthModal() {
   const { brand, login, t } = useTenantConfig()
-  const [email, setEmail] = useState('')
-  const [secret, setSecret] = useState('')
+  const demo = brand?.demo // solo llega en tenants de demo
+  const [email, setEmail] = useState(demo?.users[0]?.email ?? '')
+  const [secret, setSecret] = useState(demo?.password ?? '')
   const [usePin, setUsePin] = useState(false)
   const [show, setShow] = useState(false)
   const [branchId, setBranchId] = useState(brand?.branches?.[0]?.id ?? '')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
 
+  const demoSecret = (pin) => (pin ? demo.pin : demo.password)
+
   function switchMode(pin) {
     setUsePin(pin)
-    setSecret('')
+    setSecret(demo?.users.some((u) => u.email === email) ? demoSecret(pin) : '')
     setShow(false)
+    setError(null)
+  }
+
+  function pickDemo(user) {
+    setEmail(user.email)
+    setSecret(demoSecret(usePin))
     setError(null)
   }
 
@@ -103,6 +112,28 @@ export default function AuthModal() {
               </button>
             ))}
           </div>
+          {demo && (
+            <div role="group" aria-label={t('auth.demoUsers')}>
+              <p className="mb-1.5 text-sm font-medium text-ink">{t('auth.demoUsers')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {demo.users.map((u) => (
+                  <button
+                    key={u.email}
+                    type="button"
+                    aria-pressed={email === u.email}
+                    onClick={() => pickDemo(u)}
+                    className={`rounded-lg border px-2 py-2 text-sm ${
+                      email === u.email
+                        ? 'border-brand bg-brand-soft font-medium text-brand'
+                        : 'border-border text-muted hover:text-ink'
+                    }`}
+                  >
+                    {t(`roles.${u.role}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}          
 
           <Field icon={Mail} label={t('auth.email')}>
             <input

@@ -807,3 +807,27 @@
     border-radius: 6px;
   }
 }
+
+/* ===== Sidebar de escritorio: se compacta en pantallas bajas ===== */
+@media (min-width: 1024.02px) {
+  .app-brand {
+    padding-bottom: clamp(8px, 2.2dvh, 20px);
+  }
+  .nav-item {
+    padding-block: clamp(4px, 1dvh, 9px);
+  }
+  .nav-section {
+    padding-top: clamp(6px, 2dvh, 17px);
+    padding-bottom: clamp(2px, 0.7dvh, 6px);
+  }
+  .sidebar-footer {
+    padding-top: clamp(6px, 1.5dvh, 14px);
+  }
+  .app-shell[data-collapsed='true'] .nav-item {
+    padding-block: clamp(5px, 1.2dvh, 11px);
+  }
+  .app-shell[data-collapsed='true'] .nav-section {
+    padding: 0;
+    margin-block: clamp(4px, 1.4dvh, 12px);
+  }
+}

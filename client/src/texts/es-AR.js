@@ -52,7 +52,8 @@ export default {
     showSecret: 'Mostrar',
     hideSecret: 'Ocultar',
     submit: 'Ingresar',
-    submitting: 'Ingresando…'
+    submitting: 'Ingresando…',
+    demoUsers: 'Ingresar como',
   },
   planilla: {
     button: 'Cargar planilla',
