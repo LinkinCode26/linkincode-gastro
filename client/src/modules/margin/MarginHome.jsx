@@ -1,10 +1,8 @@
 import { useTenantConfig } from '../../hooks/useTenantConfig.js'
-import { usePermission } from '../../hooks/usePermission.js'
 import { fill, useFormat } from '../../hooks/useFormat.js'
 import DataTable from '../../components/layout/DataTable.jsx'
 import PageHead from '../../components/layout/PageHead.jsx'
 import SectionTabs from '../../components/layout/SectionTabs.jsx'
-import InvoiceParserCSV from '../../components/InvoiceParserCSV.jsx'
 import StatusPill from '../../components/StatusPill.jsx'
 import AlertsPanel from './AlertsPanel.jsx'
 import DishDetail from './DishDetail.jsx'
@@ -19,10 +17,9 @@ const fieldClass =
 export default function MarginHome() {
   const { t, config } = useTenantConfig()
   const fmt = useFormat()
-  const canImport = usePermission('import:write')
   const { targetMargin } = config.rules.margin
 
-  const { filters, setFilter, list, summary, alerts, selectedId, setSelectedId, loading, error, showImport, setShowImport, setReloadKey } =
+  const { filters, setFilter, list, summary, alerts, selectedId, setSelectedId, loading, error } =
     useMarginData()
 
   const columns = [
@@ -74,16 +71,6 @@ export default function MarginHome() {
     <div className="space-y-6">
       <PageHead title={t('escandallo')} />
       <SectionTabs moduleId="margin" />
-
-      {showImport && canImport && (
-        <InvoiceParserCSV
-          onClose={() => setShowImport(false)}
-          onImported={() => {
-            setSelectedId(null)
-            setReloadKey((k) => k + 1)
-          }}
-        />
-      )}
 
       {error && (
         <p role="alert" className="text-sm text-danger">

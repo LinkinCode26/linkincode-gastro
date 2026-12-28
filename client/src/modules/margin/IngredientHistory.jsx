@@ -101,7 +101,11 @@ export default function IngredientHistory() {
 
       {selected && (
         <Modal label={selected.name} onClose={() => setSelected(null)}>
-          <IngredientDetail key={selected._id} ingredient={selected} />
+          <IngredientDetail
+            key={selected._id}
+            ingredient={selected}
+            onSaved={(doc) => setIngredients((list) => list.map((i) => (i._id === doc._id ? doc : i)))}
+          />
         </Modal>
       )}
     </div>

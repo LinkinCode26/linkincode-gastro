@@ -15,11 +15,14 @@ import HomeView from './views/HomeView.jsx'
 // La tarjeta del cliente se abre sin login (/tarjeta/:código) y carga aparte.
 const PublicCardView = lazy(() => import('./views/PublicCardView.jsx'))
 const SettingsView = lazy(() => import('./views/SettingsView.jsx'))
+const ImportView = lazy(() => import('./views/ImportView.jsx'))
 
 function Shell() {
   const { config, permissions, t } = useTenantConfig()
   const modules = visibleModules(config, permissions)
   const menu = useSidebar()
+  const canImport =
+    permissions.includes('import:write') && (config.modules.margin || config.modules.flow)
   return (
     <div className="app-shell" data-collapsed={menu.collapsed} data-drawer={menu.open}>
       <div className="sidebar-overlay" onClick={menu.close} aria-hidden="true" />
@@ -30,6 +33,7 @@ function Shell() {
           <Suspense fallback={<p className="text-muted">{t('app.loading')}</p>}>
             <Routes>
               <Route path="/" element={<HomeView />} />
+              {canImport && <Route path="/importar" element={<ImportView />} />}
               {modules.map((m) => (
                 <Route key={m.id} path={`${m.path}/*`} element={<m.Component />} />
               ))}

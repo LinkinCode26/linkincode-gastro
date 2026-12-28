@@ -1,16 +1,20 @@
 // Layout: Header (barra superior: menú, sucursal y turno, usuario y salida)
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronDown, LogOut, MapPin, PanelLeft, Upload } from 'lucide-react'
+import { ChevronDown, KeyRound, LogOut, MapPin, PanelLeft, Upload } from 'lucide-react'
 import { useTenantConfig } from '../../hooks/useTenantConfig.js'
 import { useModule } from '../../hooks/useModule.js'
 import { usePermission } from '../../hooks/usePermission.js'
 import BrandLogo from './BrandLogo.jsx'
+import PasswordModal from '../PasswordModal.jsx'
 
 export default function Header({ onToggleMenu, menuExpanded }) {
   const { config, user, branches, branchId, setBranchId, shift, setShift, logout, t } = useTenantConfig()
   const navigate = useNavigate()
   const hasMargin = useModule('margin')
-  const canImport = usePermission('import:write') && hasMargin
+  const hasFlow = useModule('flow')
+  const canImport = usePermission('import:write') && (hasMargin || hasFlow)
+  const [changingPassword, setChangingPassword] = useState(false)
   const branch = branches.find((b) => b.id === branchId)
   const shifts = branch?.shifts ?? []
 
@@ -75,7 +79,7 @@ export default function Header({ onToggleMenu, menuExpanded }) {
           <button
             type="button"
             className="tb-primary"
-            onClick={() => navigate('/margin?cargar=1')}
+            onClick={() => navigate('/importar')}
             aria-label={t('planilla.button')}
             title={t('planilla.button')}
           >
@@ -83,10 +87,20 @@ export default function Header({ onToggleMenu, menuExpanded }) {
             <span className="btn-txt">{t('planilla.button')}</span>
           </button>
         )}
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => setChangingPassword(true)}
+          aria-label={t('account.title')}
+          title={t('account.title')}
+        >
+          <KeyRound size={16} />
+        </button>
         <button type="button" className="icon-btn" onClick={logout} aria-label={t('app.logout')} title={t('app.logout')}>
           <LogOut size={16} />
         </button>
       </div>
+      {changingPassword && <PasswordModal onClose={() => setChangingPassword(false)} />}
     </header>
   )
 }

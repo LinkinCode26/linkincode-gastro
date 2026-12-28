@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../../../services/api.js'
 import { useDebounced } from '../../../hooks/useDebounced.js'
 
@@ -12,17 +11,7 @@ export default function useMarginData() {
   const [selectedId, setSelectedId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [showImport, setShowImport] = useState(false)
-  const [reloadKey, setReloadKey] = useState(0)  
   const setFilter = (patch) => setFilters((f) => ({ ...f, ...patch }))
-
-  // El botón "Cargar planilla" de la barra superior llega acá con ?cargar=1
-  const [params, setParams] = useSearchParams()
-  useEffect(() => {
-    if (!params.has('cargar')) return
-    setShowImport(true)
-    setParams({}, { replace: true })
-  }, [params, setParams])
 
   useEffect(() => {
     let alive = true
@@ -36,7 +25,7 @@ export default function useMarginData() {
     return () => {
       alive = false
     }
-  }, [reloadKey])
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -62,6 +51,6 @@ export default function useMarginData() {
     return () => {
       alive = false
     }
-  }, [q, filters.status, filters.below, reloadKey])
-  return { filters, setFilter, list, summary, alerts, selectedId, setSelectedId, loading, error, showImport, setShowImport, setReloadKey }
+  }, [q, filters.status, filters.below])
+  return { filters, setFilter, list, summary, alerts, selectedId, setSelectedId, loading, error }
 }

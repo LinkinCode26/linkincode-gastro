@@ -75,4 +75,23 @@ router.get('/me', protect, tenantScope, async (req, res) => {
   })
 })
 
+// Cambio de la contraseña propia. Responde 400 y no 401: con 401 el cliente cierra la sesión.
+const passwordBody = z.object({ current: z.string().min(1), password: z.string().min(8).max(72) })
+
+router.post('/password', loginLimiter, protect, tenantScope, async (req, res) => {
+  if (req.tenant.config.plan === 'demo') {
+    return res.status(403).json({ code: 'DEMO', message: 'En la demo no se puede cambiar la contraseña' })
+  }
+  const { current, password } = passwordBody.parse(req.body)
+  const user = await User.findOne({ _id: req.auth.userId, active: true }).select('+passwordHash')
+  if (!user?.passwordHash || !(await bcrypt.compare(current, user.passwordHash))) {
+    return res.status(400).json({ code: 'BAD_PASSWORD', message: 'La contraseña actual no es correcta' })
+  }
+  user.passwordHash = await bcrypt.hash(password, 10)
+  await user.save()
+  const entityId = String(user._id)
+  await AuditLog.create({ userId: user._id, action: 'auth.password', entity: 'User', entityId })
+  res.json({ ok: true })
+})
+
 export default router

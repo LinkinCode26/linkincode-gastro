@@ -55,6 +55,13 @@ export default {
     submitting: 'Ingresando…',
     demoUsers: 'Ingresar como',
   },
+  account: {
+    title: 'Cambiar contraseña',
+    current: 'Contraseña actual',
+    password: 'Contraseña nueva (mínimo 8 caracteres)',
+    save: 'Guardar',
+    done: 'Listo, guardamos la contraseña nueva.'
+  },
   planilla: {
     button: 'Cargar planilla',
     intro:
@@ -195,6 +202,9 @@ export default {
       empty: 'Todavía no hay insumos. Cargá primero las compras.',
       noMatch: 'Ningún insumo coincide con la búsqueda.',
       view: 'Ver historial',
+      yield: 'Rendimiento (%)',
+      yieldSave: 'Guardar rendimiento',
+      yieldSaved: 'Listo, guardamos el rendimiento.',
       current: 'Costo actual',
       first: 'Primer registro',
       total: 'Variación acumulada',

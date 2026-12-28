@@ -65,7 +65,7 @@ export async function createTenant({
         name: owner.name ?? 'Dueño',
         role: 'owner',
         passwordHash: bcrypt.hashSync(password, 10),
-        branchIds: config.branches.map((b) => b.id)
+        branchIds: [] // vacío = todas, incluidas las que se agreguen después
       })
     )
     ownerInfo = { email: owner.email, password, generated: !owner.password }

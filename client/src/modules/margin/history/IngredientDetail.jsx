@@ -5,11 +5,12 @@ import { useFormat } from '../../../hooks/useFormat.js'
 import DataTable from '../../../components/layout/DataTable.jsx'
 import KpiCard from '../../../components/layout/KpiCard.jsx'
 import PriceHistoryChart from '../../../components/PriceHistoryChart.jsx'
+import YieldForm from './YieldForm.jsx'
 
 const AR_TZ = 'America/Argentina/Buenos_Aires'
 
 // Se monta con key={ingredient._id} dentro del modal: cada apertura carga de cero.
-export default function IngredientDetail({ ingredient }) {
+export default function IngredientDetail({ ingredient, onSaved }) {
   const { t, config } = useTenantConfig()
   const fmt = useFormat()
   const [data, setData] = useState(null)
@@ -67,6 +68,7 @@ export default function IngredientDetail({ ingredient }) {
         <h2 className="text-lg font-semibold">{ingredient.name}</h2>
         <p className="text-sm text-muted">{t('margin.history.intro')}</p>
       </header>
+      <YieldForm ingredient={ingredient} onSaved={onSaved} />
 
       {error && (
         <p role="alert" className="text-sm text-danger">
