@@ -159,7 +159,8 @@ export default {
       noHistory: 'Todavía no hay suficientes cambios de precio para mostrar.',
       missingCostHint:
         'Hay insumos sin costo cargado (en rojo): el margen no se calcula hasta completarlos.',
-      close: 'Cerrar'
+      close: 'Cerrar',
+      backToDish: '← Ver costo del plato',      
     },
     sim: {
       title: 'Simulador de suba de insumos',

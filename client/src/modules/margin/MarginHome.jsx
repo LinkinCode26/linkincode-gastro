@@ -1,11 +1,7 @@
-import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import api, { errorMessage } from '../../services/api.js'
 import { useTenantConfig } from '../../hooks/useTenantConfig.js'
 import { usePermission } from '../../hooks/usePermission.js'
 import { fill, useFormat } from '../../hooks/useFormat.js'
 import DataTable from '../../components/layout/DataTable.jsx'
-import KpiCard from '../../components/layout/KpiCard.jsx'
 import PageHead from '../../components/layout/PageHead.jsx'
 import SectionTabs from '../../components/layout/SectionTabs.jsx'
 import InvoiceParserCSV from '../../components/InvoiceParserCSV.jsx'
@@ -13,87 +9,22 @@ import StatusPill from '../../components/StatusPill.jsx'
 import AlertsPanel from './AlertsPanel.jsx'
 import DishDetail from './DishDetail.jsx'
 import Modal from '../../components/layout/Modal.jsx'
+import useMarginData from './home/useMarginData.js'
+import MarginKpis from './home/MarginKpis.jsx'
 
 const STATUSES = ['healthy', 'tight', 'review', 'critical', 'incomplete']
 const fieldClass =
   'rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-ink focus:outline-2 focus:outline-brand'
 
-function useDebounced(value, ms) {
-  const [v, setV] = useState(value)
-  useEffect(() => {
-    const id = setTimeout(() => setV(value), ms)
-    return () => clearTimeout(id)
-  }, [value, ms])
-  return v
-}
-
 export default function MarginHome() {
   const { t, config } = useTenantConfig()
   const fmt = useFormat()
   const canImport = usePermission('import:write')
-  const { targetMargin, priceAlertDays } = config.rules.margin
+  const { targetMargin } = config.rules.margin
 
-  const [filters, setFilters] = useState({ q: '', status: '', below: false })
-  const q = useDebounced(filters.q, 300)
-  const [list, setList] = useState({ items: [], total: 0 })
-  const [summary, setSummary] = useState(null)
-  const [alerts, setAlerts] = useState(null)
-  const [selectedId, setSelectedId] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [showImport, setShowImport] = useState(false)
-  const [reloadKey, setReloadKey] = useState(0)  
-  const setFilter = (patch) => setFilters((f) => ({ ...f, ...patch }))
+  const { filters, setFilter, list, summary, alerts, selectedId, setSelectedId, loading, error, showImport, setShowImport, setReloadKey } =
+    useMarginData()
 
-  // El botón "Cargar planilla" de la barra superior llega acá con ?cargar=1
-  const [params, setParams] = useSearchParams()
-  useEffect(() => {
-    if (!params.has('cargar')) return
-    setShowImport(true)
-    setParams({}, { replace: true })
-  }, [params, setParams])
-
-  useEffect(() => {
-    let alive = true
-    Promise.all([api.get('/margin/summary'), api.get('/margin/alerts')])
-      .then(([s, a]) => {
-        if (!alive) return
-        setSummary(s.data)
-        setAlerts(a.data)
-      })
-      .catch((err) => alive && setError(errorMessage(err)))
-    return () => {
-      alive = false
-    }
-  }, [reloadKey])
-
-  useEffect(() => {
-    let alive = true
-    api
-      .get('/margin/dishes', {
-        params: {
-          q: q || undefined,
-          status: filters.status || undefined,
-          belowTarget: filters.below ? 'true' : undefined,
-          limit: 200
-        }
-      })
-      .then(({ data }) => {
-        if (!alive) return
-        setList(data)
-        setLoading(false)
-      })
-      .catch((err) => {
-        if (!alive) return
-        setError(errorMessage(err))
-        setLoading(false)
-      })
-    return () => {
-      alive = false
-    }
-  }, [q, filters.status, filters.below, reloadKey])
-
-  const k = summary?.kpis
   const columns = [
     {
       key: 'name',
@@ -160,32 +91,7 @@ export default function MarginHome() {
         </p>
       )}
 
-      <div className="kpi-grid">
-        <KpiCard
-          label={t('margin.kpi.avgMargin')}
-          value={fmt.pct(k?.avgMargin)}
-          hint={fill(t('margin.kpi.avgMarginHint'), { n: fmt.num(targetMargin) })}
-          tone={k?.avgMargin == null ? 'neutral' : k.avgMargin >= targetMargin ? 'ok' : 'warn'}
-        />
-        <KpiCard
-          label={t('margin.kpi.belowTarget')}
-          value={k?.belowTarget ?? '—'}
-          hint={fill(t('margin.kpi.belowTargetHint'), { n: fmt.num(targetMargin) })}
-          tone={k ? (k.belowTarget ? 'warn' : 'ok') : 'neutral'}
-        />
-        <KpiCard
-          label={t('margin.kpi.incomplete')}
-          value={k?.incomplete ?? '—'}
-          hint={t('margin.kpi.incompleteHint')}
-          tone={k ? (k.incomplete ? 'warn' : 'ok') : 'neutral'}
-        />
-        <KpiCard
-          label={t('margin.kpi.priceIncreases')}
-          value={k?.priceIncreases ?? '—'}
-          hint={fill(t('margin.kpi.priceIncreasesHint'), { n: priceAlertDays })}
-          tone={k ? (k.priceIncreases ? 'warn' : 'ok') : 'neutral'}
-        />
-      </div>
+      <MarginKpis k={summary?.kpis} />
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
@@ -228,7 +134,7 @@ export default function MarginHome() {
       </div>
 
       {selectedId && (
-        <Modal label={t('escandallo')} onClose={() => setSelectedId(null)}>
+        <Modal label={t('escandallo')} size="max-w-6xl" onClose={() => setSelectedId(null)}>
           <DishDetail key={selectedId} dishId={selectedId} />
         </Modal>
       )}

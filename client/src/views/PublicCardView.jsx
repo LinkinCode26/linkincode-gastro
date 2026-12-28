@@ -4,12 +4,9 @@ import api, { errorMessage } from '../services/api.js'
 import { useTenantConfig } from '../hooks/useTenantConfig.js'
 import { fill } from '../hooks/useFormat.js'
 import QRStampCard from '../components/QRStampCard.jsx'
-
-const AR_TZ = 'America/Argentina/Buenos_Aires'
-const date = new Intl.DateTimeFormat('es-AR', { dateStyle: 'long', timeZone: AR_TZ })
-const fieldClass =
-  'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink focus:outline-2 focus:outline-brand'
-const boxClass = 'space-y-2 rounded-card border border-border bg-surface p-4 shadow-card'
+import MyData from './card/MyData.jsx'
+import Erasure from './card/Erasure.jsx'
+import { boxClass } from './card/styles.js'
 
 export default function PublicCardView({ code }) {
   const { t, brand } = useTenantConfig()
@@ -107,81 +104,9 @@ export default function PublicCardView({ code }) {
         </button>
       </section>
 
-      <details className={boxClass}>
-        <summary className="cursor-pointer text-base font-semibold">{t('loyal.card.data')}</summary>
-        <form
-          className="mt-3 space-y-3"
-          onSubmit={(e) => {
-            e.preventDefault()
-            run(() => api.patch(base, form), t('loyal.card.saved'))
-          }}
-        >
-          <label className="block text-sm">
-            {t('loyal.register.name')}
-            <input
-              className={`${fieldClass} mt-1`}
-              required
-              maxLength={80}
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </label>
-          <label className="block text-sm">
-            {t('loyal.register.phone')}
-            <input
-              className={`${fieldClass} mt-1`}
-              type="tel"
-              inputMode="tel"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            />
-            <span className="text-xs text-muted">{t('loyal.register.phoneHint')}</span>
-          </label>
-          <label className="block text-sm">
-            {t('loyal.register.email')}
-            <input
-              className={`${fieldClass} mt-1`}
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-          >
-            {t('loyal.card.save')}
-          </button>
-        </form>
-      </details>
+      <MyData {...{ form, setForm, busy, run, base }} />
 
-      <section className={boxClass}>
-        {card.erasureRequest ? (
-          <p className="text-sm">
-            {fill(t('loyal.card.erasePending'), {
-              date: date.format(new Date(card.erasureRequest.receivedAt)),
-              due: date.format(new Date(card.erasureRequest.dueAt))
-            })}
-          </p>
-        ) : (
-          <>
-            <p className="text-sm text-muted">{t('loyal.card.eraseHint')}</p>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                if (window.confirm(t('loyal.card.eraseConfirm'))) {
-                  run(() => api.post(`${base}/erasure`, {}))
-                }
-              }}
-              className="text-sm text-danger disabled:opacity-60"
-            >
-              {t('loyal.card.erase')}
-            </button>
-          </>
-        )}
-      </section>
+      <Erasure {...{ card, busy, run, base }} />
 
       <p className="pb-6 text-xs text-muted">{fill(t('loyal.privacy'), { name: brand?.name })}</p>
     </main>

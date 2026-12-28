@@ -4,25 +4,9 @@ import { Eye, EyeOff, Lock, Mail, MapPin } from 'lucide-react'
 import { errorMessage } from '../services/api.js'
 import { useTenantConfig } from '../hooks/useTenantConfig.js'
 import BrandLogo from './layout/BrandLogo.jsx'
-
-const inputBase =
-  'w-full rounded-lg border border-border bg-surface py-2.5 pl-9 text-ink focus:outline-2 focus:outline-brand'
-
-function Field({ icon: Icon, label, children }) {
-  return (
-    <label className="block text-sm font-medium text-ink">
-      {label}
-      <span className="relative mt-1.5 block font-normal">
-        <Icon
-          aria-hidden="true"
-          size={16}
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
-        />
-        {children}
-      </span>
-    </label>
-  )
-}
+import Field, { inputBase } from './auth/Field.jsx'
+import BrandPanel from './auth/BrandPanel.jsx'
+import DemoUsers from './auth/DemoUsers.jsx'
 
 export default function AuthModal() {
   const { brand, login, t } = useTenantConfig()
@@ -64,25 +48,7 @@ export default function AuthModal() {
 
   return (
     <div className="grid min-h-screen min-h-dvh bg-canvas lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(160deg,#0c1727_0%,#0f1c30_100%)] p-12 text-white lg:flex">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-full bg-brand/25 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-16 size-72 rounded-full bg-sky-400/10 blur-3xl"
-        />
-        <div className="relative flex items-center gap-3">
-          <BrandLogo size={26} logo={brand?.logo} />
-          <span className="text-lg font-bold tracking-tight">{brand?.name}</span>
-        </div>
-        <div className="relative max-w-md space-y-3">
-          <p className="text-3xl leading-tight font-bold tracking-tight">{t('auth.pitch')}</p>
-          <p className="text-sm text-[#a9b7cc]">{t('app.tagline')}</p>
-        </div>
-        <p className="relative text-xs text-[#647794]">LinkinCode v1.0</p>
-      </aside>
+      <BrandPanel brand={brand} />
 
       <main className="flex items-center justify-center p-4 sm:p-8">
         <form
@@ -112,28 +78,7 @@ export default function AuthModal() {
               </button>
             ))}
           </div>
-          {demo && (
-            <div role="group" aria-label={t('auth.demoUsers')}>
-              <p className="mb-1.5 text-sm font-medium text-ink">{t('auth.demoUsers')}</p>
-              <div className="grid grid-cols-2 gap-2">
-                {demo.users.map((u) => (
-                  <button
-                    key={u.email}
-                    type="button"
-                    aria-pressed={email === u.email}
-                    onClick={() => pickDemo(u)}
-                    className={`rounded-lg border px-2 py-2 text-sm ${
-                      email === u.email
-                        ? 'border-brand bg-brand-soft font-medium text-brand'
-                        : 'border-border text-muted hover:text-ink'
-                    }`}
-                  >
-                    {t(`roles.${u.role}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}          
+          <DemoUsers {...{ demo, email, pickDemo }} />
 
           <Field icon={Mail} label={t('auth.email')}>
             <input
