@@ -1,4 +1,4 @@
-# Despliega la API a staging cuando CI pasa en main (o a mano desde Actions).
+# Despliega la API a staging. Se ejecuta a mano desde Actions.
 # Requiere el ADR 0004 resuelto y estos secrets en el environment "staging":
 #   STAGING_HOST, STAGING_USER, STAGING_SSH_KEY, GHCR_PULL_TOKEN
 # En el servidor debe existir /opt/gastro/.env con las variables de server/.env.example.

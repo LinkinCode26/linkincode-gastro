@@ -51,7 +51,8 @@ export default {
   routes: marginRoutes,
   permissions: ['margin:read', 'margin:write', 'margin:simulate'],
   jobs: [{ name: 'margin-alerts', cron: '0 7 * * *', handler: runMarginAlerts }],
-  settingsSchema: marginSettingsSchema
+  settingsSchema: marginSettingsSchema,
+  dashboard: { permission: 'margin:read', handler: ({ config }) => getDashboard(config.rules.margin) }
 }
 ```
 
@@ -124,6 +125,7 @@ SuperAdmin accede a todo.
 |---|---|
 | GET /api/public/tenant/:slug | Marca y sucursales |
 | POST /api/auth/login, GET /api/auth/me | Sesión y configuración |
+| POST /api/auth/password | Cambiar la contraseña propia |
 | /api/catalog/ingredients, /api/catalog/recipes | Datos compartidos |
 | POST /api/import/:type/preview y /confirm | purchases, sales, recipes |
 | GET /api/margin/dishes, /dishes/:id, /dishes/:id/history | Costo por plato, desglose e historial |
@@ -139,6 +141,8 @@ SuperAdmin accede a todo.
 | GET /api/loyal/requests, POST /requests/:id/reject | Pedidos de eliminación (loyal:data) |
 | /api/public/loyal/card/:code (GET, PATCH), /consent, /erasure | Tarjeta del cliente, sin login |
 | GET /api/dashboard | Resumen general: junta lo que publica cada módulo activo, según el rol |
+| PATCH /api/settings | Módulos (solo demo) y reglas del comercio (config:write) |
+| GET /api/health, /api/health/deep | Monitoreo |
 
 ## 9. Datos y cálculos
 - Unidad base: `g`, `ml`, `u`.
@@ -223,17 +227,6 @@ Lista cuando: 3 clientes pagos, onboarding ≤ 6,5 h y 0 forks.
 
 Lista cuando: 25+ locales por servidor con p95 < 300 ms.
 
-## 12. Equipo y forma de trabajo
-
-| Persona | Frente |
-|---|---|
-| Dev 1 (líder) | Núcleo, permisos, revisión |
-| Dev 2 | Importador y backend de módulos |
-| Dev 3 | Diseño y cliente |
-| Dev 4 | Infraestructura, CI, tests, backups |
-
-Todo entra por PR con una aprobación. El líder revisa `server/core`. Contratos con JSDoc.
-
 ## 13. Riesgos
 
 | Riesgo | Mitigación |
@@ -268,6 +261,6 @@ infraestructura < USD 0,35–0,40 por local con 20 locales y < USD 0,30 con 25+.
 - El cliente toma el tenant del subdominio y lo envía en `X-Tenant-Slug`.
 - El servidor exige que coincida con el tenant del JWT; el header solo no da acceso.
 - En local se usa `VITE_TENANT_SLUG`.
-- CORS: hoy está abierto en `server/index.js`; restringirlo.
+- CORS: se restringe con `CORS_ORIGIN` (admite comodín de subdominio); en producción no puede quedar vacío.
 - Pendiente de decisión en equipo (ADR 0004): hosting del frontend y plan de Vercel,
   antes de publicar la demo.

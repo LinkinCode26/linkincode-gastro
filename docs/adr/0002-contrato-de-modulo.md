@@ -26,7 +26,8 @@ export default {
   routes: marginRoutes,
   permissions: ['margin:read', 'margin:write', 'margin:simulate'],
   jobs: [{ name: 'margin-alerts', cron: '0 7 * * *', handler: runMarginAlerts }],
-  settingsSchema: marginSettingsSchema
+  settingsSchema: marginSettingsSchema,
+  dashboard: { permission: 'margin:read', handler: ({ config }) => getDashboard(config.rules.margin) }
 }
 ```
 

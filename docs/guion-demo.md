@@ -10,8 +10,8 @@ La demo corre sobre datos ficticios que se reinician solos todas las noches (04:
 
 | Segmento | Tenant | Módulos | Dueño | Cajero |
 |---|---|---|---|---|
-| Gama intermedia | `demo-gama-intermedia` | Margin | `dueno@demo-gama-intermedia.test` | `caja@...test` (PIN) |
-| Gama alta | `demo-gama-alta` | Margin + Flow | `dueno@demo-gama-alta.test` | `caja@...test` (PIN) |
+| Gama intermedia | `demo-gama-intermedia` | Margin | `dueno@demo-gama-intermedia.test` | No aplica (sin Loyal) |
+| Gama alta | `demo-gama-alta` | Margin + Flow | `dueno@demo-gama-alta.test` | No aplica (sin Loyal) |
 | Cafetería / delivery | `demo-cafeteria-delivery` | Loyal | `dueno@demo-cafeteria-delivery.test` | `caja@demo-cafeteria-delivery.test` (PIN) |
 | Todo junto | `demogastro` | los tres | `dueno@demogastro.test` | `caja@demogastro.test` (PIN) |
 

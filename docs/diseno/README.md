@@ -1,8 +1,8 @@
 # Diseño de referencia
 
 ```
-version completa.webp
-versión con un solo módulo.webp
+version-completa.webp
+version-un-solo-modulo.webp
 ```
 
 **Valen la distribución y el estilo. Los números, nombres y precios son de relleno.**

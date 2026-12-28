@@ -11,6 +11,19 @@ El hosting definitivo está pendiente del ADR 0004. Lo de acá no depende de qu�
 | `CORS_ORIGIN` | `https://*.linkincode.com.ar,https://linkincode.com`. Con el comodín entran todos los subdominios de clientes y la demo; vacío deja la API abierta a cualquier sitio |
 | `DISABLE_JOBS` | vacío: tiene que correr el reinicio de la demo y las alertas |
 
+## Variables de entorno del cliente
+Se definen antes de compilar (`npm run build`).
+
+| Variable | Valor en producción |
+|---|---|
+| `VITE_API_URL` | `https://api.linkincode.com.ar/api` (con `/api` al final) |
+| `VITE_TENANT_SLUG` | vacío: el comercio sale del subdominio. Con un valor, todos los subdominios abren ese comercio |
+
+## Dominios y despliegue
+- DNS y certificado con comodín para `*.linkincode.com.ar`, y `api.linkincode.com.ar` para la API.
+- El workflow de staging publica la API en `127.0.0.1:4000`: hace falta un proxy inverso con TLS delante.
+- Todavía no hay workflow de producción (solo `deploy-staging.yml`, manual). Definirlo con el ADR 0004.
+
 ## Checklist de salida
 - [ ] ADR 0004 aceptado y todo migrado de las cuentas personales a las de Linkincode.
 - [ ] `CORS_ORIGIN` configurado (al iniciar, la API avisa si falta en producción).

@@ -23,7 +23,7 @@ Un solo proyecto de frontend sirve a todos los clientes: toma el tenant del subd
 
 ## Por verificar antes de decidir
 - Stock disponible del Hetzner CX23 en la región elegida.
-- Condiciones de Vercel para uso comercial en el plan que se vaya a contratar.
+- Presupuesto de Vercel Pro: el plan Hobby solo permite uso personal no comercial (revisado en diciembre de 2026).
 - Que el proveedor del frontend soporte subdominios comodín (`*.linkincode.com.ar`).
 - Dominio y TLS de staging.
 
@@ -42,5 +42,5 @@ Mientras no se decida el hosting definitivo, el proyecto corre en cuentas person
 Pendiente. Este ADR pasa a "Aceptado" cuando el equipo confirme las verificaciones de arriba y elija proveedor, antes de publicar la demo.
 
 ## Consecuencias a resolver al decidir
-- Restringir CORS en `server/index.js` (hoy está abierto) a los orígenes del cliente.
+- Configurar `CORS_ORIGIN` con los orígenes del cliente (el código ya lo soporta; vacío deja la API abierta).
 - Definir el costo mensual real contra la meta por local.

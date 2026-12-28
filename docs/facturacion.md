@@ -3,7 +3,7 @@
 Hasta que exista el cobro automático (Fase 7), se factura a mano una vez por mes. Los precios y las condiciones de abajo son una propuesta: los define el equipo (ROADMAP §15).
 
 ## Cada mes (día 1)
-1. Sacar el reporte de comercios activos, sin demos:
+1. Sacar el reporte de comercios activos, sin demos (desde `server/`):
    ```bash
    node scripts/billing-report.js > facturacion-2026-12.csv
    ```
@@ -21,6 +21,7 @@ Hasta que exista el cobro automático (Fase 7), se factura a mano una vez por me
 - **Cambio de módulos:** `node scripts/update-tenant.js --id ... --patch '{"modules":{...}}'` y anotarlo en la planilla con la fecha.
 - **Baja:** `node scripts/update-tenant.js --id ... --deactivate`. Nadie puede ingresar y los datos quedan. Pendiente de definir cuánto tiempo se guardan antes de borrarlos.
 - **Falta de pago:** propuesta: aviso el día 5 y suspensión (`--deactivate`) el día 15; se reactiva con `--activate`.
+- **Suspensión y datos personales:** `--deactivate` también apaga las tarjetas públicas. Antes de suspender a un comercio con Loyal, definir quién atiende los pedidos de sus clientes (Ley 25.326).
 
 ## Pendientes de decisión
 - Precio de la suscripción y si los precios son con o sin IVA.
